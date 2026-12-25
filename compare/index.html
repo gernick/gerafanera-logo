@@ -113,16 +113,16 @@ body.negative:has(#sheet.shelf){--bg:#000;background:#000}
 #sheet.avatars .avaSizes svg{width:revert;height:revert;max-height:none}
 .avaSizes figcaption{font-size:12px;color:var(--muted)}
 .avaSave{gap:7px}
-.avaSave button{font-size:13px;padding:9px 12px}
-.avaSave button:first-child{background:var(--fg);color:var(--bg)}
-.avaSave button:hover{background:#0000F5;color:#fff;border-color:#0000F5}
+.avaSave a{font-size:13px;padding:9px 12px}
+.avaSave a:first-child{background:var(--fg);color:var(--bg)}
+.avaSave a:hover{background:#0000F5;color:#fff;border-color:#0000F5}
 @media(max-width:960px){#kkPen{max-width:132px}#kkForm,#avaNav{font-size:13px;padding:6px}}
 @media(max-width:815px){
  #sheet.avatars{display:flex;flex-direction:column;justify-content:center}
  .ava{display:grid;grid-template-columns:auto auto;gap:14px 24px}
  .avaBig{width:clamp(126px,38vw,210px)}
  .ava+.ava{border:0;border-top:1px solid var(--edge)}
- .avaSave{grid-column:1/-1}.avaSave button{padding:7px;font-size:12px}
+ .avaSave{grid-column:1/-1}.avaSave a{padding:7px;font-size:12px}
  .avaSizes{gap:10px}
 }
 @media(max-width:560px){#kkForm,#avaNav{min-height:31px}#kkForm{max-width:107px}nav a,nav button{font-size:12px;padding:7px 6px;min-height:31px}#play{min-width:64px}#avaInfo{font-size:12px}#kkPen{max-width:100%}}
@@ -1276,33 +1276,13 @@ function avatarSvg(first='КОТ',bleed=false,size=1080){
  return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+first+' КОМОД" width="'+size+'" height="'+size+'" viewBox="0 0 1080 1080">'+(bleed?'<rect width="1080" height="1080" fill="#0000F5"/>':'<circle cx="540" cy="540" r="540" fill="#0000F5"/>')+'<g fill="#fff" stroke="#fff">'+main+bottom+'</g></svg>'
 }
 function avatarPanel(){
- return ['КОТ','КОД'].map(first=>
- '<article class="ava" data-word="'+first+'"><div class="avaBig">'+avatarSvg(first)+'</div>'+
- '<div class="avaSizes">'+[64,40,32].map(s=>'<figure>'+avatarSvg(first,false,s)+'<figcaption>'+s+' px</figcaption></figure>').join('')+'</div>'+
- '<div class="avaSave"><button data-ava="feed" title="Квадратный PNG 1080 × 1080 с запасом под обрезку профиля">PNG для профиля</button>'+
- '<button data-ava="circle" title="Круг на прозрачном фоне, 1080 × 1080">Круг PNG</button><button data-ava="svg" title="Круглый векторный знак">SVG</button></div></article>').join('')
-}
-async function avatarFile(btn){
- const first=btn.closest('[data-word]').dataset.word
- const kind=btn.dataset.ava,name=(first==='КОТ'?'KOT':'KOD')+'-KOMOD-'+(kind==='feed'?'profile':'circle')
- const src=avatarSvg(first,kind==='feed')
- if(kind==='svg')return saveFile(src,name)
- const url=URL.createObjectURL(new Blob([src],{type:'image/svg+xml;charset=utf-8'}))
- btn.disabled=true
- try{
-  const img=new Image()
-  img.src=url
-  await img.decode()
-  const c=document.createElement('canvas')
-  c.width=c.height=1080
-  c.getContext('2d').drawImage(img,0,0,1080,1080)
-  const link=document.createElement('a')
-  link.href=c.toDataURL('image/png')
-  link.download=name+'-1080.png'
-  document.body.append(link);link.click();link.remove()
- }catch{
-  el('avaInfo').textContent='Не удалось подготовить PNG. Скачай SVG или попробуй другой браузер.'
- }finally{URL.revokeObjectURL(url);btn.disabled=false}
+ return ['КОТ','КОД'].map(first=>{
+  const root='avatars/'+(first==='КОТ'?'KOT':'KOD')+'-KOMOD'
+  return '<article class="ava" data-word="'+first+'"><div class="avaBig">'+avatarSvg(first)+'</div>'+
+   '<div class="avaSizes">'+[64,40,32].map(s=>'<figure>'+avatarSvg(first,false,s)+'<figcaption>'+s+' px</figcaption></figure>').join('')+'</div>'+
+   '<div class="avaSave"><a download href="'+root+'.png" title="Квадратный PNG с запасом под обрезку профиля">PNG для профиля</a>'+
+   '<a download href="'+root+'-circle.png" title="Круг на прозрачном фоне">Круг PNG</a><a download href="'+root+'.svg" title="Круглый векторный знак">SVG</a></div></article>'
+ }).join('')
 }
 
 function show(){
@@ -1335,7 +1315,6 @@ const host=el('sheet')
  }
  if(ava)document.querySelector('header span').textContent='Аватарки · 1080 × 1080'
  host.innerHTML=ava?avatarPanel():shelf?shelfSheet():mode==='komod'?kkSheet():sheetMarkup()
- if(ava)host.querySelectorAll('[data-ava]').forEach(b=>b.onclick=()=>avatarFile(b))
  kkScenes=mode==='komod'||shelf?KK.bind(host):[]
  host.classList.toggle('single',single>=0)
  parts=Array.from(host.querySelectorAll('#motion path'))
