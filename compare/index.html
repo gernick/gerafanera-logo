@@ -128,6 +128,13 @@ body.negative:has(#sheet.shelf){--bg:#000;background:#000}
 @media(max-width:560px){#kkForm,#avaNav{min-height:31px}#kkForm{max-width:107px}nav a,nav button{font-size:12px;padding:7px 6px;min-height:31px}#play{min-width:64px}#avaInfo{font-size:12px}#kkPen{max-width:100%}}
 @media(max-width:376px){.ava{gap:12px}.avaSizes figure:nth-child(2){display:none}}
 
+#devType{font:14px Arial,sans-serif;background:var(--bg);color:var(--fg);border:1px solid var(--edge);border-radius:6px;padding:7px;min-width:0;cursor:pointer}
+#views a[hidden],#kkTools [hidden],nav a[hidden]{display:none!important}
+.ava h2{font-size:16px;margin:0;grid-column:1/-1;text-align:center;letter-spacing:-.3px}
+#sheet.avatars.triple{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:816px){.triple .avaBig{width:min(25vw,35svh,320px)}.triple .avaSave a{font-size:12px;padding:9px 7px}.triple .avaSave{gap:5px}}
+@media(max-width:960px){.triple .avaSave a{font-size:12px;padding:8px 5px}#devType{font-size:12px;padding:7px 4px}}
+@media(max-width:540px){#kkTools:has(#devType:not([hidden])){display:flex;justify-content:center}#kkTools:has(#devType:not([hidden])) #kkFocus{flex-basis:100%}#kkTools:has(#devType:not([hidden])) #kkStill{margin:0}#codeNav{padding:6px}}
 </style></head>
 <body><main>
 <nav aria-label="Просмотр"><header><a href="../" title="Конструктор логотипа">GERA</a><span>Весь цикл</span></header>
@@ -136,13 +143,13 @@ body.negative:has(#sheet.shelf){--bg:#000;background:#000}
  <option value="round">Круг</option>
  <option value="shapes">Обе формы</option>
 </select>
-<a hidden id="avaNav" href="#avatars">Аватарки</a>
+<a hidden id="codeNav" href="#code">Код и кот</a><a hidden id="avaNav" href="#avatars">Аватарки</a>
 <button id="back" hidden>Весь лист</button>
 <button id="play">Пауза</button><button id="invert" aria-pressed="false">Негатив</button>
 <button id="full">Во весь экран</button><button id="save">Скачать SVG</button>
 </nav>
 <div id="views" role="group" aria-label="Листы">
-<a href="#rank">Рейтинг</a><a href="#komod">Код Комод</a><a href="#avatars">Аватарки</a><a href="#digits">Цифры</a><a href="#dots">С точкой</a><a href="#polkam">по.полкам</a><a href="#trio">Три имени</a><a href="#rhyme">Рифмы</a><a href="#lin">Linroc</a><a href="#numi">Numi Rumi</a><a href="#nums">Куб 343</a>
+<a href="#rank">Рейтинг</a><a href="#komod">Код Комод</a><a href="#code">Код и кот</a><a href="#avatars">Аватарки</a><a id="oldAv" href="#avatars-old" hidden>Прежние варианты</a><a href="#digits">Цифры</a><a href="#dots">С точкой</a><a href="#polkam">по.полкам</a><a href="#trio">Три имени</a><a href="#rhyme">Рифмы</a><a href="#lin">Linroc</a><a href="#numi">Numi Rumi</a><a href="#nums">Куб 343</a>
 <button type="button" id="withSymbol" hidden aria-pressed="false">Добавить знак</button>
 </div>
 <div id="kkTools" hidden>
@@ -171,9 +178,10 @@ body.negative:has(#sheet.shelf){--bg:#000;background:#000}
  <button data-palette="2" style="--pad:#c0ff19;--dot:#000" aria-label="Чёрный на лайме" title="Чёрный на лайме"></button>
  <button data-palette="3" style="--pad:#000;--dot:#fff" aria-label="Чёрный и белый" title="Чёрный и белый"></button>
  </div>
+ <select id="devType" hidden aria-label="Написание названия"><option value="ru">Кириллица</option><option value="latin">Латиница</option><option id="devBoth" value="both">Оба написания</option><option value="icon">Только знак</option></select>
  <select id="kkType" aria-label="Начертание названия">
  <option value="auto">Разные начертания</option>
- <option>КОД КОМОД</option>
+ <option>КОД КОМОД</option><option>KOD KOMOD</option>
  <option>КОДКОМОД</option>
  <option>код.комод</option>
  <option value="КОД / КОМОД">В две строки</option>
@@ -181,7 +189,7 @@ body.negative:has(#sheet.shelf){--bg:#000;background:#000}
  <button id="kkStill" title="Сохранить текущий кадр в SVG">SVG кадра</button>
 </div>
 <div id="sheet"></div>
-<div hidden id="avaInfo" role="status">Для соцсетей выбирай «PNG для профиля». Синий фон заполняет весь квадрат, а название остаётся внутри круга при обрезке. «Круг PNG» сохраняет прозрачные углы.</div>
+<div hidden id="avaInfo" role="status">Для соцсетей выбирай «PNG для профиля». Фон заполняет весь квадрат, а знак остаётся внутри круга при обрезке. «Круг PNG» сохраняет прозрачные углы.</div>
 <footer><span id="hint">Нажми на логотип, чтобы увеличить</span>
 <input id="time" type="range" min="0" max="12000" step="10" value="0" aria-label="Момент анимации">
 <output id="readout">0,0 / 12 с</output></footer>
@@ -550,6 +558,55 @@ function frame(id,time,pal=0,classic=false,profile='sharp'){
   return seq
  }
  rect(0,0,120,120,b)
+ if(id>=11&&id<=13){
+  const make=win(t,.26,1.22,4.85,5.8), fit=win(t,1.91,2.97,3.75,4.63)
+  const settle=win(t,.91,1.42,4.68,5.18)
+  const line=(pts,weight=2.85)=>path('M'+pts.map(fmt).join('L'),'none',{stroke:w,'stroke-width':weight,'stroke-linejoin':'miter','stroke-linecap':'square'})
+  const legs=(l,r,y)=>{for(const x of [l+5,r-5])rect(x-1.65,y,3.3,7*settle,w)}
+  if(id===11){
+   const a=lin(22,19+15*fit,make),u=lin(60,35-16*fit,make),v=lin(60,79+15*fit,make)
+   for(const dir of [-1,1]){
+    const x=n=>60+dir*n
+    const tip=x(19*(1-make)),outer=x(60-a)
+    line([[tip,lin(44,u,make)],[outer,u],[outer,v],[tip,lin(76,v,make)]],lin(5.2,3.1,make))
+   }
+   const dx=8*(1-make)
+   line([[60+dx,lin(38,u,make)],[60-dx,lin(82,v,make)]],lin(5.2,2.6,make))
+   const cy=(u+v)*.5
+   dot(60,cy,5.6*settle,w);dot(60,cy,3.1*settle,b)
+   legs(a,120-a,v)
+  }else if(id===12){
+   const a=lin(30,23-10*fit,make),u=lin(33,25+12*fit,make),v=lin(87,87-12*fit,make)
+   for(const d of [-1,1]){
+    const edge=60+d*(60-a),x=60+d*15*(1-make)
+    line([[x,u],[edge,u],[edge,v],[x,v]],lin(4.9,3.1,make))
+   }
+   const x=60-10*make+20*fit,slide=win(t,1.24,1.78,4.33,4.83)
+   const tip=12*(1-make)
+   line([[x,u+tip],[x,v-tip]],lin(4.4,2.5,make))
+   line([[a,59-6*fit],[lin(a,x,settle),59-6*fit]],2.5)
+   line([[120-a,47+9*fit],[lin(120-a,x,settle),47+9*fit]],2.5)
+   fade(slide);line([[120-a,68-5*fit],[lin(120-a,x,slide),68-5*fit]],2.5);end()
+   legs(a,120-a,v)
+  }else{
+   const a=lin(29,25-11*fit,make),r=lin(54,95+11*fit,make),u=lin(40,26+11*fit,make),v=lin(80,86-11*fit,make)
+   const k=win(t,.62,1.36,4.73,5.47)
+   const a1=lin(54,r,make),y1=lin(60,u,make),y2=lin(60,v,make)
+   line([[a,u],[a1,y1],[a1,y2],[a,v]],lin(5.6,3.1,make))
+   rect(a-1.55,v-(v-u)*k,3.1,(v-u)*k,w)
+   const center=lin(60,56,make),p=lin(76,center,make)
+   line([[lin(65,a,make),p],[lin(91,r,make),p]],lin(5,2.55,make))
+   const tx=(a+r)/2
+   for(const y of [u,p]){
+    fade(settle)
+    dot(tx,y,6,b)
+    path('M'+fmt([tx-5,y])+'a5 5 0 0 0 10 0','none',{stroke:w,'stroke-width':2.7})
+    end()
+   }
+   legs(a,r,v)
+  }
+  return seq
+ }
  if(id===0 && typeof classic==='string'){
   const spin=classic==='spin', flat=classic==='flat'
   const solo=profile==='solo', mini=profile==='mini'
@@ -1047,14 +1104,21 @@ return {frame,art,bind,draw,names,modes,palettes}
 })()
 
 let kkScenes=[],kkPalette=0,kkLabel='auto'
+const codeMatch=hash=>hash.match(/^#code(?:-(tags|shelf|cursor|cat))?(?:-(both|latin|icon))?$/)
+const ccKeys=['tags','shelf','cursor','cat'],ccNames=['Тег','Скобки','Терминал','Кот в комоде']
+let coding=false,devScript='ru'
 const readLook=hash=>hash.match(/^#komod-1(?:-(line|flat|spin|classic|solid))?(?:-(soft|even|sharp|compact|compare|fine|mini|solo))?(?:-(round|shapes))?(?:-(pair|lime|night|mono))?$/)
-const motionIndex=hash=>readLook(hash)?0:/^#komod-(10|[1-9])$/.test(hash)?Number(hash.slice(7))-1:-1
+const motionIndex=hash=>codeMatch(hash)?ccKeys.indexOf(codeMatch(hash)[1]):readLook(hash)?0:/^#komod-(10|[1-9])$/.test(hash)?Number(hash.slice(7))-1:-1
 let variant='solid',paired=false,profile='fine',tile='square'
 const compareTiles=()=>isContour()&&tile==='shapes'
 const isContour=()=>single===0&&['line','spin','flat'].includes(variant)
 const comparePens=()=>isContour()&&profile==='compare'&&!paired
 const penFor=i=>comparePens()?(i===0?'sharp':'fine'):profile
 function loadLook(hash){
+ coding=!!codeMatch(hash)
+ devScript=codeMatch(hash)?.[2]||'ru'
+ if(devScript==='both'&&motionIndex(hash)<0)devScript='ru'
+ if(coding)kkPalette=0
  const look=readLook(hash)
  variant=look?.[1]||'solid'
  paired=look?.[4]==='pair'
@@ -1066,6 +1130,7 @@ function loadLook(hash){
 }
 loadLook(location.hash)
 function setLook(){
+ if(coding)return changeLook(single)
  if(mode==='komod'&&single===0){
   const sub=variant==='solid'?'':'-'+variant
   const pen=isContour()?'-'+profile:''
@@ -1075,7 +1140,7 @@ function setLook(){
  }
  show()
 }
-const inkStyle=()=>single!==0?false:variant==='classic'?true:variant==='solid'?false:variant
+const inkStyle=()=>coding?"flat":single!==0?false:variant==='classic'?true:variant==='solid'?false:variant
 const duration=()=>mode==='komod'||mode==='polkam'?6:12
 function shelfSheet(save=false,still=false){
  const col=negative?'#FFF':'#000'
@@ -1090,37 +1155,38 @@ function kkSheet(save=false,still=false){
  const large=single>=0
  const compare=comparePens()
  const shapes=compareTiles()
- const dual=single===0&&(paired||compare||shapes)
- const chosen=dual?[0,0]:large?[single]:KK.names.map((n,i)=>i)
+ const scripts=coding&&large&&devScript==="both"
+ const dual=scripts||single===0&&(paired||compare||shapes)
+ const chosen=coding?(scripts?[single,single]:large?[single]:[0,1,2,3]):dual?[0,0]:large?[single]:KK.names.map((n,i)=>i)
  const bg=negative?'#000':'#FFF',fg=negative?'#FFF':'#000',line=negative?'#333':'#E1E1E6'
- const simple=kkLabel==='icon'
- const cols=dual&&simple?2:large?1:simple?(narrow.matches&&!save?2:5):(narrow.matches&&!save?1:2)
- const marks=chosen.map(id=>simple?{width:120,mark:''}:word(kkLabel==='auto'?KK.modes[id]:kkLabel,fg))
+ const simple=coding?devScript==='icon':kkLabel==='icon'
+ const cols=dual&&simple?2:large?1:coding&&simple?2:simple?(narrow.matches&&!save?2:5):(narrow.matches&&!save?1:2)
+ const marks=chosen.map((id,i)=>simple?{width:120,mark:''}:word(coding?(devScript==='latin'||scripts&&i===1?'KOD KOMOD':'КОД КОМОД'):kkLabel==='auto'?KK.modes[id]:kkLabel,fg))
  const cw=simple?(large?120:178):Math.ceil(Math.max(...marks.map(m=>m.width))*.74)+(large?44:46)
  const rh=large?120:simple?184:122
  const W=cw*cols,H=Math.ceil(marks.length/cols)*rh
- let out='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-label="Код Комод"><title>КОД КОМОД · '+(large?KK.names[single]:'10 вариантов')+'</title>'
+ let out='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-label="Код Комод"><title>КОД КОМОД · '+(coding?(large?ccNames[single]:'Код и кот'):large?KK.names[single]:'10 вариантов')+'</title>'
  if(isContour()&&tile!=='square')out+='<defs><clipPath id="kkDisc"><circle cx="60" cy="60" r="60"/></clipPath></defs>'
  if(!save||!large||dual)out+='<rect width="100%" height="100%" fill="'+bg+'"/>'
  for(let j=1;j<H/rh;j++)out+='<path d="M10 '+(rh*j)+'h'+(W-20)+'" stroke="'+line+'"/>'
  chosen.forEach((id,i)=>{
   const x=cw*(i%cols),y=rh*Math.floor(i/cols)
   const logo=marks[i],number=String(id+1).padStart(2,'0')
-  const label=shapes?(i?'Круг':'Квадрат'):compare?(i?'Тонкий контур':'Прямые ручки'):number+' · '+KK.names[id]
-  const action=shapes?(i?'Открыть круг':'Открыть квадрат'):compare?(i?'Открыть новые грани':'Открыть прежний контур'):dual?(i===0?'Открыть синий':'Открыть лайм'):(large?'Свернуть ':'Увеличить ')+label
+  const label=coding?number+' · '+ccNames[id]:shapes?(i?'Круг':'Квадрат'):compare?(i?'Тонкий контур':'Прямые ручки'):number+' · '+KK.names[id]
+  const action=scripts?(i?'Открыть латиницу':'Открыть кириллицу'):shapes?(i?'Открыть круг':'Открыть квадрат'):compare?(i?'Открыть новые грани':'Открыть прежний контур'):dual?(i===0?'Открыть синий':'Открыть лайм'):(large?'Свернуть ':'Увеличить ')+label
   const click=save?'':' class="brand" role="button" tabindex="0" aria-label="'+action+'"'
   const hit=save?'':'<rect x="1" y="1" width="'+(cw-2)+'" height="'+(rh-2)+'" class="hit" fill="transparent"/>'
   const ink=paired&&dual?i*2:kkPalette
-  const drawing=penFor(i)
+  const drawing=coding?'fine':penFor(i),key=coding?[11,12,13,0][id]:id
   const clip=isContour()&&(tile==='round'||(shapes&&i===1))?' clip-path="url(#kkDisc)"':''
 
-  const markup=KK.art(id,save&&!still?0:t,ink,save&&!still,inkStyle(),drawing)
+  const markup=KK.art(key,save&&!still?0:t,ink,save&&!still,inkStyle(),drawing)
   const iconScale=simple?1:.74
   const sx=simple?(cw-120)/2:21
   const sy=simple?(large?0:16):(rh-120*iconScale)/2
-  const stack=kkLabel==='КОД / КОМОД'||kkLabel==='auto'&&KK.modes[id]==='КОД / КОМОД'
+  const stack=!coding&&(kkLabel==='КОД / КОМОД'||kkLabel==='auto'&&KK.modes[id]==='КОД / КОМОД')
   const lettering=large||simple?logo.mark:'<g transform="'+(stack?'translate(151 43) scale(.81) translate(-151 -60)':'translate(0 -16)')+'">'+logo.mark+'</g>'
-  out+='<g transform="translate('+x+' '+y+')"'+click+'><title>'+label+'</title>'+hit+'<g transform="translate('+sx+' '+sy+') scale('+iconScale+')"><g'+clip+' data-kk="'+id+'" data-ink="'+ink+'" data-profile="'+drawing+'">'+markup+'</g>'+lettering+'</g>'
+  out+='<g transform="translate('+x+' '+y+')"'+click+'><title>'+label+'</title>'+hit+'<g transform="translate('+sx+' '+sy+') scale('+iconScale+')"><g'+clip+' data-kk="'+key+'" data-ink="'+ink+'" data-profile="'+drawing+'">'+markup+'</g>'+lettering+'</g>'
   if(!large)out+='<text x="'+(simple?cw/2:sx+151*iconScale)+'" y="'+(simple?161:98)+'" fill="'+(negative?'#bbb':'#515460')+'" font-family="Arial,Helvetica,sans-serif" text-anchor="'+(simple?'middle':'start')+'" font-size="'+(simple?13.8:15.2)+'">'+label+'</text>'
   out+='</g>'
  })
@@ -1137,18 +1203,25 @@ function kkSetup(host){
  host.classList.toggle('lab',active)
  el('kkTools').hidden=!active
  el('avaNav').hidden=!active
+ el('codeNav').hidden=!active||single<0
+ el('codeNav').href=coding?'#komod':'#code'
+ el('codeNav').textContent=coding?'Код Комод':'Код и кот'
+ el('devType').hidden=!coding
+ el('devBoth').hidden=single<0
+ el('devType').value=devScript
+ el('kkType').hidden=coding
  el('kkForm').hidden=!isContour()
  el('kkForm').value=tile
  el('kkFocus').hidden=single<0
  el('save').textContent=active?'SVG с анимацией':'Скачать SVG'
  if(active){
-  document.querySelector('header span').textContent='Код Комод · '+(single<0?'10 вариантов':(String(single+1).padStart(2,'0')+' / 10'))
-  el('kkName').textContent=single>=0?KK.names[single]:''
-  el('kkVariant').hidden=single!==0
+  document.querySelector('header span').textContent=coding?'Код и кот · '+(single<0?'4 варианта':(single+1)+' / 4'):'Код Комод · '+(single<0?'10 вариантов':(String(single+1).padStart(2,'0')+' / 10'))
+  el('kkName').textContent=single>=0?(coding?ccNames:KK.names)[single]:''
+  el('kkVariant').hidden=coding||single!==0
   el('kkVariant').value=variant
   el('kkPen').hidden=!isContour()
   el('kkPen').value=profile
-  el('kkPair').hidden=single!==0
+  el('kkPair').hidden=coding||single!==0
   el('kkPair').setAttribute('aria-pressed',String(paired))
   el('kkPair').textContent=paired?'Один цвет':'Сравнить цвета'
   el('kkType').value=kkLabel
@@ -1157,6 +1230,15 @@ function kkSetup(host){
  setTimer()
 }
 function changeLook(i){
+ if(coding){
+  if(i<0&&devScript==='both')devScript='ru'
+  if(single!==i&&i>=0){t=0;prior=performance.now()}
+  single=i
+  history.replaceState(null,'','#code'+(i<0?'':'-'+ccKeys[i])+(devScript==='ru'?'':'-'+devScript))
+  show()
+  window.scrollTo(0,i<0?previousY:0)
+  return
+ }
  paired=false;variant='solid';profile='fine';tile='square'
  if(i===0){t=0;prior=performance.now()}
  single=i
@@ -1179,7 +1261,8 @@ const presets={
 }
 const original='GERAFANERA~BLACKRAFT~LINROC~Linroc~GIGROC~Gigroc~ARTROC~Artroc~REFIT~DEFIT~CUBIX~KVIK~KREPKO~NUMIRUMI~GERASIMOV-MEBEL~GERASIMOV-STUDIO'
 function modeOf(hash){
- if(hash==='#avatars')return 'avatars'
+ if(codeMatch(hash))return 'komod'
+ if(hash==='#avatars'||hash==='#avatars-old')return 'avatars'
  if(hash==='#polkam')return 'polkam'
  if(hash==="#komod"||motionIndex(hash)>=0)return "komod"
  const key=hash.replace(/^#/,'')
@@ -1275,6 +1358,65 @@ function avatarSvg(first='КОТ',bleed=false,size=1080){
  const bottom=paths('КОМОД',150,isT?607:608,86,28)
  return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+first+' КОМОД" width="'+size+'" height="'+size+'" viewBox="0 0 1080 1080">'+(bleed?'<rect width="1080" height="1080" fill="#0000F5"/>':'<circle cx="540" cy="540" r="540" fill="#0000F5"/>')+'<g fill="#fff" stroke="#fff">'+main+bottom+'</g></svg>'
 }
+const socialNames=['Курсор','Двойная К','Скобки']
+const socialSlugs=['cursor','kk','brackets']
+function badge(index,bleed=false,size=1080){
+ const bg=['#0000F5','#070809','#C0FF19'][index],fg=index===2?'#070809':'#fff'
+ let ink=''
+ const draw=(d,x=0,y=0,sx=1,sy=sx)=>'<path fill-rule="evenodd" transform="translate('+x+' '+y+') scale('+sx+' '+sy+')" d="'+d+'"/>'
+ if(index===0){
+  // Compact, uncased Cyrillic forms with an angled к and a rounded bowl.
+  const glyph={
+   к:[143,'M0 0H36V61L97 0H142L74 68L143 150H96L48 92L36 103V150H0Z'],
+   о:[154,'M77 -3C122 -3 154 30 154 75S122 153 77 153S0 120 0 75S32 -3 77 -3ZM77 30C52 30 36 49 36 75S52 120 77 120S118 101 118 75S102 30 77 30Z'],
+   д:[167,'M0 118H15C25 100 30 81 32 41L34 0H149V118H167V183H134V150H33V183H0ZM53 118H113V32H67L66 53C64 81 60 103 53 118Z'],
+   м:[174,'M0 150V0H35L87 83L139 0H174V150H140V58L95 128H79L34 58V150Z']
+  }
+  function row(txt,y,size){
+   let x=159
+   for(const [i,ch] of [...txt].entries()){
+    const [wd,d]=glyph[ch]
+    ink+=draw(d,x,y,size)
+    x+=(wd+(ch==='к'?-1:ch==='о'&&txt[i+1]==='д'?5:14))*size
+   }
+   return x
+  }
+  const end=row('код',315,1.16)
+  ink+=draw('M0 0H160V37H0Z',end+12,452,.82,.98)
+  row('комод',578,.938)
+ }else if(index===1){
+  // Two Ks cut from the same diagonal. The negative space between them is constant.
+  ink+=draw('M202 300H296V502L476 300H594L388 531L599 780H474L296 569V780H202Z')
+  ink+=draw('M528 429L621 325V507L777 300H894L705 536L899 780H775L621 576V756L528 646Z')
+ }else{
+  const br='M0 0H133V45H49V415H133V460H0Z'
+  ink+=draw(br,118,310)+draw(br,962,310,-1,1)
+  const block=(str,x,y,wd,ht)=>{
+   let adv=0
+   for(const ch of str)adv+=StudioWord.alpha[ch][0]+85
+   adv-=85
+   let dx=0
+   for(const ch of str){
+    const [span,d]=StudioWord.alpha[ch]
+    ink+=draw(d,x+dx*wd/adv,y,wd/adv,ht/1000)
+    dx+=span+85
+   }
+  }
+  block('КОД',278,314,522,177)
+  block('КОМОД',211,568,658,141)
+ }
+ const base=bleed?'<rect width="1080" height="1080"':'<circle cx="540" cy="540" r="540"'
+ return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Код Комод · '+socialNames[index]+'" width="'+size+'" height="'+size+'" viewBox="0 0 1080 1080">'+base+' fill="'+bg+'"/><g fill="'+fg+'">'+ink+'</g></svg>'
+}
+function newAvatars(){
+ return socialNames.map((name,i)=>{
+  const root='avatars/kod-'+socialSlugs[i]
+  return '<article class="ava"><h2>'+name+'</h2><div class="avaBig">'+badge(i)+'</div>'+
+   '<div class="avaSizes">'+[64,40,32].map(n=>'<figure>'+badge(i,false,n)+'<figcaption>'+n+' px</figcaption></figure>').join('')+'</div>'+
+   '<div class="avaSave"><a href="'+root+'.png" download>PNG для профиля</a><a href="'+root+'-circle.png" download>Круг PNG</a><a href="'+root+'.svg" download>SVG</a></div></article>'
+ }).join('')
+}
+
 function avatarPanel(){
  return ['КОТ','КОД'].map(first=>{
   const root='avatars/'+(first==='КОТ'?'KOT':'KOD')+'-KOMOD'
@@ -1290,6 +1432,11 @@ const host=el('sheet')
  const ava=mode==='avatars'
  const onlyWords=ava||(mode==='dots'&&!withSymbol)
  host.classList.toggle('avatars',ava)
+ const newAva=ava&&location.hash!=='#avatars-old'
+ host.classList.toggle('triple',newAva)
+ el('oldAv').hidden=!ava
+ el('oldAv').href=newAva?'#avatars-old':'#avatars'
+ el('oldAv').textContent=newAva?'Прежние варианты':'Новые варианты'
  document.querySelector('footer').hidden=ava
  el('avaInfo').hidden=!ava
  el('save').hidden=ava
@@ -1303,18 +1450,18 @@ const host=el('sheet')
 
  host.classList.toggle('ranking',mode==='rank')
  el('views').hidden=single>=0
- document.querySelectorAll('#views a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+mode?'page':'false'))
+ document.querySelectorAll('#views a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+(coding?'code':mode)?'page':'false'))
  document.querySelector('header span').textContent=mode==='dots'&&!withSymbol?'Словесный знак':single<0&&['digits','rank'].includes(mode)?(mode==='rank'?ranking.length:numberSheet.length)+' названий · Весь цикл':'Весь цикл'
  kkSetup(host)
  const shelf=mode==='polkam'
  host.classList.toggle('shelf',shelf)
- host.classList.toggle('pair',mode==='komod'&&single===0&&(paired||comparePens()||compareTiles()))
+ host.classList.toggle('pair',coding&&devScript==='both'||mode==='komod'&&single===0&&(paired||comparePens()||compareTiles()))
  if(shelf){
   el('save').textContent='SVG с анимацией'
   document.querySelector('header span').textContent='по.полкам'
  }
  if(ava)document.querySelector('header span').textContent='Аватарки · 1080 × 1080'
- host.innerHTML=ava?avatarPanel():shelf?shelfSheet():mode==='komod'?kkSheet():sheetMarkup()
+ host.innerHTML=newAva?newAvatars():ava?avatarPanel():shelf?shelfSheet():mode==='komod'?kkSheet():sheetMarkup()
  kkScenes=mode==='komod'||shelf?KK.bind(host):[]
  host.classList.toggle('single',single>=0)
  parts=Array.from(host.querySelectorAll('#motion path'))
@@ -1324,10 +1471,12 @@ const host=el('sheet')
  el('hint').classList.toggle('split',comparePens()||compareTiles())
  if(compareTiles())el('hint').textContent=kkLabel==='icon'?'Слева — квадрат, справа — круг':'Сверху — квадрат, снизу — круг'
  if(comparePens())el('hint').textContent=kkLabel==='icon'?'Слева — до, справа — после':'Сверху — до, снизу — после'
+ if(coding&&devScript==='both')el('hint').textContent='Нажми на нужное написание, чтобы открыть его отдельно'
+ if(coding&&single<0)el('hint').textContent='Нажми на знак, чтобы увеличить и сравнить кириллицу с латиницей'
  if(shelf)el('hint').textContent='Точка становится полкой'
  if(mode==='komod'&&single===0&&paired)el('hint').textContent='Нажми на цвет, чтобы открыть его отдельно'
  host.querySelectorAll('g.brand').forEach((g,i)=>{
-   function zoom(){if(compareTiles()){tile=i?'round':'square';return setLook()}if(comparePens()){profile=penFor(i);return setLook()}if(mode==='komod'&&single===0&&paired){kkPalette=i*2;paired=false;return setLook()}if(single<0){previousY=window.scrollY;if(mode==='komod')return changeLook(i);single=i;show();window.scrollTo(0,0)}else leaveZoom()}
+   function zoom(){if(coding&&devScript==='both'){devScript=i?'latin':'ru';return changeLook(single)}if(compareTiles()){tile=i?'round':'square';return setLook()}if(comparePens()){profile=penFor(i);return setLook()}if(mode==='komod'&&single===0&&paired){kkPalette=i*2;paired=false;return setLook()}if(single<0){previousY=window.scrollY;if(mode==='komod')return changeLook(i);single=i;show();window.scrollTo(0,0)}else leaveZoom()}
    g.onclick=zoom
    g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom()}}
  })
@@ -1366,7 +1515,7 @@ function saveFile(art,name){
  link.href=URL.createObjectURL(blob);link.download=name+'.svg'
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
-const kkFile=()=> 'KOD-KOMOD-'+(single<0?'all':String(single+1).padStart(2,'0'))+(single===0?'-'+variant:'')+(isContour()?'-'+profile+'-'+tile:'')+(paired?'-pair':['-blue','-night','-lime','-mono'][kkPalette])
+const kkFile=()=>coding?'KOD-KOMOD-'+(ccKeys[single]||'code')+'-'+devScript+'-'+kkPalette: 'KOD-KOMOD-'+(single<0?'all':String(single+1).padStart(2,'0'))+(single===0?'-'+variant:'')+(isContour()?'-'+profile+'-'+tile:'')+(paired?'-pair':['-blue','-night','-lime','-mono'][kkPalette])
 el('save').onclick=()=>{
  if(mode==='polkam')return saveFile(shelfSheet(true),'Po-polkam')
  if(mode==='komod')return saveFile(kkSheet(true),kkFile()+'-loop')
@@ -1374,9 +1523,10 @@ el('save').onclick=()=>{
  saveFile(sheetMarkup(true),name+(mode==='dots'&&!withSymbol?'':'-Cycle'))
 }
 el('kkStill').onclick=()=>saveFile(kkSheet(true,true),kkFile()+'-still')
+el('devType').onchange=e=>{devScript=e.target.value;changeLook(single)}
 el('kkType').onchange=e=>{kkLabel=e.target.value;show()}
-el('kkPrev').onclick=()=>changeLook((single+9)%10)
-el('kkNext').onclick=()=>changeLook((single+1)%10)
+el('kkPrev').onclick=()=>changeLook((single+(coding?3:9))%(coding?4:10))
+el('kkNext').onclick=()=>changeLook((single+1)%(coding?4:10))
 document.querySelectorAll('[data-palette]').forEach(b=>b.onclick=()=>{kkPalette=+b.dataset.palette;paired=false;setLook()})
 el('kkForm').onchange=e=>{tile=e.target.value;if(tile==='shapes'){paired=false;if(profile==='compare')profile='fine'}setLook()}
 el('kkVariant').onchange=e=>{variant=e.target.value;if(!isContour()){profile='fine';tile='square'}setLook()}
@@ -1389,7 +1539,7 @@ window.onhashchange=()=>{
  names=namesFromUrl(location.hash);single=motionIndex(location.hash);show();window.scrollTo(0,0)
 }
 narrow.addEventListener('change',show)
-document.addEventListener('keydown',e=>{if(mode==='komod'&&single>=0&&!['INPUT','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();changeLook((single+(e.key==='ArrowLeft'?9:1))%10);return}if(e.key==='Escape'&&single>=0){leaveZoom()}if(e.code==='Space'&&e.target===document.body){e.preventDefault();run(!playing)}})
+document.addEventListener('keydown',e=>{if(mode==='komod'&&single>=0&&!['INPUT','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();changeLook((single+(e.key==='ArrowLeft'?(coding?3:9):1))%(coding?4:10));return}if(e.key==='Escape'&&single>=0){leaveZoom()}if(e.code==='Space'&&e.target===document.body){e.preventDefault();run(!playing)}})
 function tick(now){if(playing&&(parts.length||kkScenes.length)){t=(t+Math.max(0,now-prior)/1000)%duration();paint()}prior=now;requestAnimationFrame(tick)}
 document.addEventListener('visibilitychange',()=>{prior=performance.now()})
 show();run(playing);requestAnimationFrame(tick)
