@@ -208,7 +208,7 @@ body.negative:has(.catSheet){background:#191a1c;--bg:#191a1c;--edge:#393b40}
 <button id="full">Во весь экран</button><button id="save">Скачать SVG</button>
 </nav>
 <div id="views" role="group" aria-label="Листы">
-<a href="#rank">Рейтинг</a><a href="#kawaii">Кавай · 6</a><a href="#ears">Ушки на m · 10</a><a href="#mascot">Маскот · 6</a><a href="#atelier-hall">Герасимов · 6</a><a href="#rose">Розовый кот · 6</a><a href="#paws">NUMI RUMI · 10</a><a href="#wardrobes-trio-hall">Шкафы · 6</a><a href="#komod">Код Комод</a><a href="#code">Код и кот</a><a href="#avatars">Аватарки</a><a id="oldAv" href="#avatars-old" hidden>Прежние варианты</a><a href="#digits">Цифры</a><a href="#dots">С точкой</a><a href="#polkam">по.полкам</a><a href="#trio">Три имени</a><a href="#rhyme">Рифмы</a><a href="#linroc-cap">Linroc · 6</a><a href="#numi-ru">Numi Rumi</a><a href="#gerasimov">Герасимов</a><a href="#nums">Куб 343</a>
+<a href="#rank">Рейтинг</a><a href="#rhyme-pet">Рифмы · питомцы</a><a href="#rhyme-hall">Рифмы · шкафы</a><a href="#rhyme-3d">Рифмы · 3D</a><a href="#kawaii">Кавай · 6</a><a href="#ears">Ушки на m · 10</a><a href="#mascot">Маскот · 6</a><a href="#atelier-hall">Герасимов · 6</a><a href="#rose">Розовый кот · 6</a><a href="#paws">NUMI RUMI · 10</a><a href="#wardrobes-trio-hall">Шкафы · 6</a><a href="#komod">Код Комод</a><a href="#code">Код и кот</a><a href="#avatars">Аватарки</a><a id="oldAv" href="#avatars-old" hidden>Прежние варианты</a><a href="#digits">Цифры</a><a href="#dots">С точкой</a><a href="#polkam">по.полкам</a><a href="#trio">Три имени</a><a href="#rhyme">Рифмы</a><a href="#linroc-cap">Linroc · 6</a><a href="#numi-ru">Numi Rumi</a><a href="#gerasimov">Герасимов</a><a href="#nums">Куб 343</a>
 <button type="button" id="withSymbol" hidden aria-pressed="false">Добавить знак</button>
 </div>
 <div id="kkTools" hidden>
@@ -544,15 +544,23 @@ Object.assign(kerning,{'РИ':80,'ИХ':84,'ХО':32,'ОЖ':40,'ЖИ':83,'ИЕ':
 Object.assign(kerning,{'ШК':129,'КА':45,'АФ':46,'ФЫ':91,'ГА':-44,'АР':85,'РД':17,'ДЕ':94,'ОБ':110,'БН':107,'НЫ':142,'ЫЕ':129,'НА':97,'ЗА':20,'АК':101,'АЗ':65,'ПР':149,'РО':57,'ОИ':119,'ИЗ':98,'ЗВ':102,'ВО':86,'ДС':63,'ТВ':96,'ВА':56,'АХ':40})
 alpha['Ь']=[814,'M0 0H184V359H437C683 359 814 474 814 676S682 1000 437 1000H0ZM184 526V834H421C558 834 627 785 627 677C627 578 554 526 421 526Z']
 Object.assign(kerning,{'НУ':105,'УМ':72,'МИ':151,'ГЕ':141,'ЕР':151,'РА':49,'АС':64,'СИ':104,'ИМ':154,'СТ':47,'УД':-52,'ДИ':78,'ИО':121,'ЕБ':143,'БЕ':105,'ЕЛ':101,'ЛЬ':148})
-function word(name,fill='#000000',tracking=0){
+alpha['Й']=[857,alpha['И'][1]+'M167 -285H302Q318 -174 429 -174Q541 -174 555 -285H690Q674 -52 429 -52Q182 -52 167 -285Z']
+alpha['Ё']=[686,alpha.E[1]+'M91 -163a82 82 0 1 0 164 0a82 82 0 1 0 -164 0M430 -163a82 82 0 1 0 164 0a82 82 0 1 0 -164 0']
+alpha['Я']=[844,'M0 1000L248 615C109 578 33 477 33 314C33 106 189 0 407 0H844V1000H661V640H448L220 1000ZM661 166H401C284 166 220 215 220 319C220 417 287 474 401 474H661Z']
+alpha['Ц']=[968,'M0 0H184V830H646V0H830V830H968V1188H799V1000H0Z']
+alpha['Э']=[981,'M0 284C80 99 246 -17 475 -17C762 -17 975 202 975 500C975 798 762 1017 475 1017C253 1017 78 905 0 715L163 642C215 772 325 847 475 847C639 847 753 746 782 579H361V416H781C750 257 639 153 475 153C326 153 215 230 163 360Z']
+alpha['Ю']=[1374,'M0 0H184V415H359C397 161 589 -17 860 -17C1156 -17 1374 204 1374 500C1374 796 1156 1017 860 1017C589 1017 397 838 359 585H184V1000H0ZM538 500C538 698 668 845 860 845C1054 845 1188 698 1188 500C1188 302 1054 155 860 155C668 155 538 302 538 500Z']
+const rhymeKP=({'ДО':51,'ОМ':112,'ХВ':89,'ВО':84,'ТО':33,'ВЕ':114,'ЕЛ':77,'ЮР':107,'НО':107,'РК':99,'ГО':15,'ЦА':34,'БУ':44,'СЯ':57,'МЯ':114,'ЯУ':85,'ОТ':41,'СТ':40,'ПИ':138,'ОД':54,'ДУ':30,'НА':64,'МО':110,'УШ':69,'АП':60,'ПК':128,'ЛА':47,'ЛЮ':152,'ПЛ':103,'ХО':21,'ВА':36,'АУ':-6,'СВ':69,'ОЙ':116,'КР':86,'ТИ':89,'КУ':24,'УП':72,'АТ':-63,'ТЕ':80,'НЯ':107,'РЯ':82,'ЯД':92,'АД':53,'ФА':-14,'АФ':-14,'СА':45,'ГР':87,'ВС':79,'МЁ':144,'ВЁ':105,'РЕ':122,'МЕ':136,'ОР':95,'АЖ':2,'ЭТ':20,'ТА':-65,'КТ':26,'ЕК':112,'ОЕ':96,'КО':32,'ОК':91,'МП':146,'МА':66,'БЛ':83,'ЛИ':141,'СО':62,'ЛЬ':136,'РА':36,'ЭК':91,'ЦЕ':145,'ЗМ':118,'КЛ':48,'ЛО':75,'ТЫ':86,'КС':22,'АВ':57,'ОА':25,'ТВ':87,'УЧ':43,'ФО':58,'БЮ':115,'ДЖ':19,'ЖЕ':93,'НД':81,'ОС':69,'СИ':68,'ЁМ':125,'СЁ':70})
+function word(name,fill='#000000',tracking=0,poem=false){
  if(/^linroc №/i.test(name))return studyWord(Number(name.slice(8,10))-1,fill,name.startsWith('L'),tracking)
  if(name.includes('.'))return quietWord(name,fill)
  if(name.endsWith(' · Семь в кубе'))return word('КУБ 343',fill)
  if(name.includes(' · '))return linrocCut(name,fill)
  if(name.includes(' / ')){
-  const [a,b]=name.split(' / '),top=word(a,fill,a==='РУЧКИ'?121:0),bottom=word(b,fill,b==='ШТУЧКИ'?-12:0)
+  const [a,b]=name.split(' / '),top=word(a,fill,a==='РУЧКИ'?121:0,poem),bottom=word(b,fill,b==='ШТУЧКИ'?-12:0,poem)
   const num=a==='NUMI'||a==='НУМИ',ruch=a==='РУЧКИ',kod=a==='КОД'
   const ww=num?top.width:ruch?(top.width+bottom.width)/2:Math.max(top.width,bottom.width)
+  if(poem){const big=/[ДЦ]/.test(a)||/[ЙЁ]/.test(b),unit=big?.90:.97,yA=big?29:32,yB=big?89:88;const put=(o,dy)=>'<g transform="translate(151 '+dy+') scale('+unit+') translate(-151 -60)">'+o.mark+'</g>';return {width:153+(ww-153)*unit,mark:put(top,yA)+put(bottom,yB)}}
   const row=(logo,dy)=>'<g transform="translate(151 '+dy+') scale('+(num||ruch?(ww-153)/(logo.width-153):1)+' '+(kod?.89:1)+') translate(-151 -60)">'+logo.mark+'</g>'
   return {width:ww,mark:row(top,kod?26.5:31.5)+row(bottom,kod?81.5:88.5)}
  }
@@ -561,7 +569,7 @@ function word(name,fill='#000000',tracking=0){
  for(let i=0;i<name.length;i++){
   const c=name[i],[w,d]=alpha[c]
   if(d)paths+='<path transform="translate('+x+' 0)" d="'+d+'"/>'
-  x+=w+(c===' '&&name.startsWith('ПРОИЗВОДСТВО ')?245:0)+(name==='GERAFANERA'?gap[i]:gapFor(c,name[i+1])+(name[i+1]?tracking:0))
+  x+=w+(c===' '&&name.startsWith('ПРОИЗВОДСТВО ')?245:0)+(name==='GERAFANERA'?gap[i]:(poem?rhymeKP[c+name[i+1]]??gapFor(c,name[i+1]):gapFor(c,name[i+1]))+(name[i+1]?tracking:0))
  }
  return {width:151+x*.047+2,mark:'<g fill="'+fill+'" fill-rule="evenodd" transform="translate(151 36.5) scale(.047)">'+paths+'</g>'}
 }
@@ -2882,7 +2890,56 @@ const typeIndex=hash=>{
 }
 const isStudy=()=>['atelier','ears','kawaii','mascot','rose','paws','cats','cats-old','wardrobes','linroc-cap','linroc','numi-ru','gerasimov'].includes(mode)
 let lettersOnly=false,compareOriginal=location.hash.endsWith('-pair'),gerLatin=false
+const rhymes={
+ "rhyme-pet": [
+  "Питомцы",
+  [
+   "ДОМ / С ХВОСТОМ",
+   "МУР / ВЕЛЮР",
+   "НОРКА / ГОРКА",
+   "ЛАПКИ / ЦАПКИ",
+   "БУСЯ / МУСЯ",
+   "КОТ / ПИЛОТ",
+   "УШКИ / ПОДУШКИ",
+   "МЯУ / ВАУ",
+   "УСЫ / НОСЫ",
+   "ХВОСТ / НА МОСТ"
+  ]
+ ],
+ "rhyme-hall": [
+  "Шкафы",
+  [
+   "СВОЙ / КРОЙ",
+   "ТИШЕ / В НИШЕ",
+   "КУПЕ / АТЕЛЬЕ",
+   "НАРЯД / В РЯД",
+   "ФАСАД / В ЛАД",
+   "ГРАФ / ШКАФ",
+   "ВСЁ / МОЁ",
+   "ДВЕРКИ / ПО МЕРКЕ",
+   "СТЕЛЛАЖ / ЭТАЖ",
+   "ШКАФ / ЖИРАФ"
+  ]
+ ],
+ "rhyme-3d": [
+  "Конфигуратор",
+  [
+   "ПРОЕКТ / КОМПЛЕКТ",
+   "КРУЧУ / КАК ХОЧУ",
+   "МАКЕТ / В БЮДЖЕТ",
+   "БЛОК / В СРОК",
+   "КЛИК / И ШИК",
+   "ФОРМА / НОРМА",
+   "СОБЕРИ / БЕРИ",
+   "ПЛАН / НА ЭКРАН",
+   "ТЫК / В СТЫК",
+   "МОДЕЛЬ / В ЦЕЛЬ"
+  ]
+ ]
+}
+const isRhyme=()=>Object.hasOwn(rhymes,mode)
 const presets={
+ ...Object.fromEntries(Object.entries(rhymes).map(([k,[,v]])=>[k,v.flatMap(n=>[n,n.replace(' / ',' ')])])),
  atelier:Array.from({length:6},(_,i)=>Duo.studioLabel(i)),ears:Rose.earNames,kawaii:Rose.mascNames,mascot:Rose.mascNames,rose:Rose.names,paws:Paws.names,cats:Maison.names,'cats-old':Cats.names,wardrobes:cabinetLabels(),'linroc-cap':linSet.map((s,i)=>'L'+s.slice(1,13)+(StudioWord.capStudies[i]||StudioWord.studies[i]).name),linroc:linSet,'numi-ru':['NUMI / RUMI','НУМИ / РУМИ'],gerasimov:gerLabels[0],
  digits:numberSheet.map(r=>r[0]),dots:dotSheet,
  trio:['linroc','Linroc','gigroc','Gigroc','artroc','Artroc'],
@@ -2920,7 +2977,7 @@ function namesFromUrl(fragment){
  const source=presets[mode]||fragment.replace(/^#/,'').split('~').slice(0,32)
  const chosen=[]
  for(const raw of source){
-  if(mode==='digits'||mode==='dots'){chosen.push(raw);continue}
+  if(isRhyme()||mode==='digits'||mode==='dots'){chosen.push(raw);continue}
   if(Object.hasOwn(specials,raw)){chosen.push(specials[raw]);continue}
   let v=raw.slice(0,32).replace(/-/g,' ').trim()
   if(/^[a-zA-Z ]+$/.test(v)){
@@ -3066,6 +3123,18 @@ function displaySheet(download=false,still=false){
  })
  return base+body+'</svg>'
 }
+
+function rhymeMark(download){
+ if(mode==='rhyme-3d')return fullMotion(download)
+ const movement=(what,steps,keys,d=6)=>`<animate attributeName="${what}" values="${steps}" keyTimes="${keys}" dur="${d}s" repeatCount="indefinite"/>`
+ const open='M26 22H57V98H26Z',tilt='M26 22L48 28V104L26 98Z',edge='M26 22L32 32V108L26 98Z'
+ const panel=`<path d="${open}">${movement('d',[open,open,tilt,edge,edge,tilt,open,open].join(';'),'0;.08;.19;.33;.51;.62;.76;1')}</path>`
+ const doors=`<g fill="#fff"><path d="M61 22H94V98H61ZM26 22H28V98H26Z"/><path opacity=".22" d="${open}"/><path d="M26 55H57V58H26ZM26 76H57V79H26Z"/>${panel}<rect x="65" y="54" width="3" height="12" fill="#0000f5"/></g>`
+ const eyes=[48,72].map(x=>`<ellipse fill="#0000f5" cx="${x}" cy="63" rx="3.1" ry="4.6">${movement('ry','4.6;4.6;.65;4.6;4.6;.65;4.6;4.6','0;.12;.14;.16;.6;.62;.64;1')}</ellipse>`).join('')
+ const peek=`<g fill="#fff"><g clip-path="url(#peek-window)"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 3;0 29;0 29;0 5;0 -2;0 0;0 0" keyTimes="0;.23;.27;.35;.41;.48;.51;.56;1" dur="6s" repeatCount="indefinite"/><path d="M29 85V35Q29 30 34 33L48 44Q60 41 72 44L86 33Q91 30 91 35V85Z"/>${eyes}</g></g><rect x="19" y="83" width="82" height="6" rx="2"/><g stroke="#0000f5" stroke-width="3.2"><rect x="34" y="74" width="15" height="18" rx="7.5"/><rect x="71" y="74" width="15" height="18" rx="7.5"/></g></g>`
+ return `<defs><clipPath id="peek-window"><rect width="120" height="79"/></clipPath><g id="rh-mark"><rect width="120" height="120" fill="#0000F5"/>${mode==='rhyme-pet'?peek:doors}</g></defs>`
+}
+
 function sheetMarkup(download=false){
  if(['ears','mascot','kawaii','rose'].includes(mode))return Rose.sheet(download)
  if(mode==='paws')return Paws.sheet(download)
@@ -3075,19 +3144,19 @@ function sheetMarkup(download=false){
  if(mode==='wardrobes')return cabinetSheet(download)
  if(isStudy())return displaySheet(download)
  const list=single===-1?names:[names[single]],fill=negative?'#FFFFFF':'#000000',paper=negative?'#000000':'#FFFFFF',rule=negative?'#454143':'#E8E9EE'
- const logos=list.map(n=>word(n,fill)),large=list.length===1
+ const poem=isRhyme(),logos=list.map(n=>word(n,fill,0,poem)),large=list.length===1
  const compact=mode==='nine'&&!large
  const ranked=(mode==='rank'||compact)&&single===-1
  const plain=mode==='dots'&&!withSymbol
  const captions=mode==='digits'&&!large
- const rows=large?null:(mode==='rhyme'||mode==='trio')?[[0,1],[2,3],[4,5]]:mode==='ruchki'?[[0,1]]:null
+ const rows=large?null:poem?Array.from({length:list.length/2},(_,i)=>[2*i,2*i+1]):(mode==='rhyme'||mode==='trio')?[[0,1],[2,3],[4,5]]:mode==='ruchki'?[[0,1]]:null
  const groups=compact?list.map((_,i)=>[i]):ranked?ranking.map((v,i)=>v.map((_,j)=>ranking.slice(0,i).flat().length+j)):rows
  const one=narrow.matches&&!download
  const matrix=compact&&!one
  const cols=matrix?3:groups?(one?1:2):((list.length<=3||one)?1:2)
  const baseWidth=Math.max(...logos.map(l=>l.width))-(plain?151:0)
  const cw=matrix?636:(groups?42:64)+Math.ceil(.7*baseWidth),rh=matrix?249:large?174:plain?90:captions?116:110
- const pad=ranked&&!matrix?64:0,W=cw*cols+pad,H=(groups&&!one&&!matrix?groups.length:Math.ceil(list.length/cols))*rh
+ const pad=ranked&&!matrix||poem&&!large?62:0,W=cw*cols+pad,H=(groups&&!one&&!matrix?groups.length:Math.ceil(list.length/cols))*rh
  let grid=''
  const place=[]
  function line(y){if(y>0)grid+='<path d="M12 '+y+'h'+(W-24)+'" stroke="'+rule+'"/>'}
@@ -3104,7 +3173,7 @@ function sheetMarkup(download=false){
    groups.forEach((row,r)=>{
     const y=pos*rh
     line(y)
-    if(ranked)grid+='<text x="14" y="'+(y+rh/2+8)+'" font-family="Arial,sans-serif" font-size="23" font-weight="600" fill="'+(r<3?(negative?'#B3FF91':'#0000F5'):(negative?'#CCC':'#73757E'))+'">'+String(r+1).padStart(2,'0')+'</text>'
+    if(ranked||poem)grid+='<text x="14" y="'+(y+rh/2+8)+'" font-family="Arial,sans-serif" font-size="23" font-weight="600" fill="'+(r<3?(negative?'#B3FF91':'#0000F5'):(negative?'#CCC':'#73757E'))+'">'+String(r+1).padStart(2,'0')+'</text>'
     row.forEach((i,c)=>place[i]=[pad+(one?0:c*cw),y+(one?c*rh:0)])
     pos+=one?row.length:1
    })
@@ -3116,12 +3185,12 @@ function sheetMarkup(download=false){
  const ratio=matrix?.94:.7
  const typeRatio=matrix?Math.min(1,((cw-60)/ratio-151)/(o.width-151)):1
  const left=matrix?30:groups?16:32
- const sym=name===specials['KUB-343-sign']?sevenSign(download?0:t,download):'<use href="#motion" xlink:href="#motion"/>'
+ const sym=poem&&mode!=='rhyme-3d'?'<use href="#rh-mark" xlink:href="#rh-mark"/>':name===specials['KUB-343-sign']?sevenSign(download?0:t,download):'<use href="#motion" xlink:href="#motion"/>'
  const letters=typeRatio<1?'<g transform="translate(151 60) scale('+typeRatio+') translate(-151 -60)">'+o.mark+'</g>':plain?'<g transform="translate(-151 0)">'+o.mark+'</g>':captions?'<g transform="translate(0 -16)">'+o.mark+'</g>':o.mark
  const label=captions?'<text x="151" y="103" font-family="Arial,Helvetica,sans-serif" font-size="21.5" fill="'+(negative?'#ccc':'#494e5b')+'">'+notes.get(name)+'</text>':''
  grid+='<g transform="translate('+x+' '+y+')"'+click+'><title>'+name+'</title>'+hit+'<g transform="translate('+left+' '+((rh-120*ratio)/2+(matrix?15:0))+') scale('+ratio+')">'+(plain?'':sym)+letters+label+'</g></g>'
  })
- const group=plain?'':fullMotion(download)
+ const group=plain?'':poem?rhymeMark(download):fullMotion(download)
  return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-label="Логотипы в движении"><title>'+list.join(' · ')+'</title>'+group+'<rect width="'+W+'" height="'+H+'" fill="'+paper+'"/>'+grid+'</svg>'
 }
 // Two optically centred, all-vector signatures. The square PNG carries
@@ -3239,7 +3308,7 @@ const host=el('sheet')
  el('invert').setAttribute('aria-pressed',String(negative))
  for(const key of ['play','time','readout'])el(key).hidden=onlyWords
 
- host.classList.toggle('ranking',mode==='rank'||mode==='nine'&&narrow.matches)
+ host.classList.toggle('ranking',isRhyme()||mode==='rank'||mode==='nine'&&narrow.matches)
  el('rankView').hidden=single>=0||!['rank','nine'].includes(mode)
  el('rankView').href=mode==='nine'?'#rank':'#nine'
  el('rankView').textContent=mode==='nine'?'Все начертания':narrow.matches?'По одному':'9 на листе'
@@ -3319,8 +3388,9 @@ const host=el('sheet')
   el('typePair').textContent=compareOriginal?'Только новый':rose?'Сравнить с исходным':'Сравнить с Linroc'
   el('save').textContent=onlyWords?'Скачать SVG':'SVG с анимацией'
  }
+ if(isRhyme()){document.querySelector('header span').textContent=rhymes[mode][0]+' · '+(single<0?'10 рифм':String(1+Math.floor(single/2)).padStart(2,'0')+' / 10');el('save').textContent='SVG с анимацией'}
  host.innerHTML=newAva?newAvatars():ava?avatarPanel():shelf?shelfSheet():mode==='komod'?kkSheet():sheetMarkup()
- catSVG=duo()||pet||paws||rose||isRetail()?host.querySelector('svg'):null
+ catSVG=duo()||pet||paws||rose||isRetail()||isRhyme()&&mode!=='rhyme-3d'?host.querySelector('svg'):null
  if(catSVG){if(t>duration())t=0;catSVG.pauseAnimations();catSVG.setCurrentTime(t);setTimer()}
  kkScenes=mode==='komod'||shelf||nr?KK.bind(host):[]
  host.classList.toggle('single',single>=0)
@@ -3460,7 +3530,7 @@ el('save').onclick=()=>{
  if(isStudy())return saveFile(sheetMarkup(true),mode+(single<0?'-all':'-'+(single+1))+(compareOriginal?'-pair':'')+(gerLatin?'-latin':lettersOnly?'-type':mode==='gerasimov'?'-ru':'-cycle'))
  if(mode==='polkam')return saveFile(shelfSheet(true),'Po-polkam')
  if(mode==='komod')return saveFile(kkSheet(true),kkFile()+'-loop')
- const name=single<0?'GERA-'+(mode||'sheet')+'-'+(mode==='rank'?ranking.length:names.length):names[single].replace(' / ','-stack-').replaceAll(' ','-').replaceAll(':','-')
+ const name=single<0?'GERA-'+(mode||'sheet')+'-'+(mode==='rank'?ranking.length:isRhyme()?names.length/2:names.length):names[single].replace(' / ','-stack-').replaceAll(' ','-').replaceAll(':','-')
  saveFile(sheetMarkup(true),name+(mode==='dots'&&!withSymbol?'':'-Cycle'))
 }
 el('kkStill').onclick=()=>saveFile(kkSheet(true,true),kkFile()+'-still')
