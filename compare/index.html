@@ -104,7 +104,17 @@ function roundBrand(name,fill){
  const h=name.includes('g')?28:30.625
  return {width:151+x*.05875+2,mark:'<g fill="'+fill+'" fill-rule="evenodd" transform="translate(151 '+h+') scale(.05875)">'+paths+'</g>'}
 }
+// The Cyrillic capitals in МЕРА share outlines with Latin M, E, P and A.
+Object.assign(alpha,{'М':alpha.M,'Е':alpha.E,'Р':alpha.P,'А':alpha.A,
+ '1':[439,'M0 165L276 0H439V1000H254V210L0 355Z'],
+ '0':[811,'M406 -17C665 -17 811 176 811 500C811 824 665 1017 406 1017C146 1017 0 824 0 500C0 176 146 -17 406 -17ZM406 151C260 151 187 278 187 500C187 722 260 849 406 849C551 849 624 722 624 500C624 278 551 151 406 151Z']})
+Object.assign(kerning,{'МЕ':154,'ЕР':148,'РА':-32,'10':121,'01':81})
 function word(name,fill='#000000'){
+ if(name==='NUMI / RUMI'){
+  const top=word('NUMI',fill),bottom=word('RUMI',fill)
+  const row=(logo,dy)=>'<g transform="translate(151 '+dy+') scale('+((top.width-153)/(logo.width-153))+' 1) translate(-151 -60)">'+logo.mark+'</g>'
+  return {width:top.width,mark:row(top,31.5)+row(bottom,88.5)}
+ }
  if(/[a-z]/.test(name)&&Array.from(name).every(c=>Object.hasOwn(roundGlyphs,c)))return roundBrand(name,fill)
  let x=0,paths=''
  for(let i=0;i<name.length;i++){
@@ -192,7 +202,17 @@ const el=id=>document.getElementById(id)
 const {word,furniture}=StudioWord
 const storedNames=['GERAFANERA','REGIS','DEFITS','MODFOLD','NISHARO','NUMIRUMI']
 function namesFromUrl(fragment){
- let chosen=fragment.replace(/^#/,'').split('~').slice(0,20).map(v=>v.slice(0,32).replace(/-/g,' ').trim()).filter(v=>/^[a-zA-Z ]+$/.test(v)).map(v=>Array.from(v).every(c=>'LnirocGgAt'.includes(c))?v:v.toUpperCase())
+ const chosen=[]
+ for(const raw of fragment.replace(/^#/,'').split('~').slice(0,20)){
+  if(raw==='NUMI_RUMI'){chosen.push('NUMI / RUMI');continue}
+  if(raw==='101-MERA'){chosen.push('101 МЕРА');continue}
+  let v=raw.slice(0,32).replace(/-/g,' ').trim()
+  if(/^[a-zA-Z ]+$/.test(v))chosen.push(Array.from(v).every(c=>'LnirocGgAt'.includes(c))?v:v.toUpperCase())
+ }
+ if(chosen.length===16 && chosen[13]==='NUMIRUMI' && chosen[14]==='GERASIMOV MEBEL' && chosen[15]==='GERASIMOV STUDIO'){
+  chosen.splice(14,0,'NUMI / RUMI','NUMI RUMI')
+  chosen.push('GERASIMOV','101 МЕРА')
+ }
  return chosen.length?chosen:storedNames
 }
 let names=namesFromUrl(location.hash)
@@ -252,7 +272,7 @@ el('back').onclick=()=>{single=-1;show()}
 el('save').onclick=()=>{
  const blob=new Blob([sheetMarkup(true)],{type:'image/svg+xml;charset=utf-8'})
  const a=document.createElement('a')
- a.href=URL.createObjectURL(blob);a.download=(single<0?'GERA-'+names.length:names[single].replaceAll(' ','-'))+'-Cycle.svg'
+ a.href=URL.createObjectURL(blob);a.download=(single<0?'GERA-'+names.length:names[single].replace(' / ','-stack-').replaceAll(' ','-'))+'-Cycle.svg'
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 window.onhashchange=()=>{names=namesFromUrl(location.hash);single=-1;show()}
