@@ -155,6 +155,15 @@ body.negative:has(.catSheet){background:#191a1c;--bg:#191a1c;--edge:#393b40}
 #sheet.catSheet:not(.single) svg{max-height:none}
 #sheet.catSheet.single svg{max-width:740px}
 @media(max-width:690px){#sheet.catSheet:not(.single){align-content:start}}
+
+#linSpacing{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--edge);padding:7px 0;font-size:14px}
+#linSpacing input{max-width:300px;min-width:98px}
+#linSpacing button{padding:6px 11px;min-height:32px}
+#linSpacing output{min-width:55px;font-weight:600}
+#linSpacing #lFine{color:#0000f5;background:#f1f3ff;border-color:transparent}
+#linSpacing #lFine:hover{color:white;background:#0000f5}
+#linSpacing:not([hidden])~#sheet.lettering:not(.single) svg{max-height:calc(100svh - 284px)}
+@media(max-width:970px){#linSpacing:not([hidden])~#sheet.lettering:not(.single) svg{max-height:none}#linSpacing{gap:6px}#linSpacing label{font-size:12px}}
 </style></head>
 <body><main>
 <nav aria-label="Просмотр"><header><a href="../" title="Конструктор логотипа">GERA</a><span>Весь цикл</span></header>
@@ -165,7 +174,7 @@ body.negative:has(.catSheet){background:#191a1c;--bg:#191a1c;--edge:#393b40}
 </select>
 <a hidden id="codeNav" href="#code">Код и кот</a><a hidden id="avaNav" href="#avatars">Аватарки</a>
 <a id="rankView" hidden href="#nine">9 на листе</a>
-<a hidden id="oldType" href="#lin"></a><select hidden id="catLayout" aria-label="Надпись на эмблеме">
+<a hidden id="oldType" href="#lin"></a><select hidden id="linScene" aria-label="Анимация Linroc"><option value="shop">B2B · Торговая мебель</option><option value="home">Для дома</option></select><select hidden id="catLayout" aria-label="Надпись на эмблеме">
 <option value="name">NUMI / RUMI</option><option value="product">CAT FURNITURE</option><option value="company">COMPANY</option><option value="ru">НУМИ / РУМИ</option><option value="icon">Только знак</option></select><button hidden id="stillCat">SVG кадра</button><select hidden id="cabCaption" aria-label="Подпись к названию"><option value="">Исходная подпись</option><option value="hall">+ Прихожие</option><option value="bed">+ Спальни</option><option value="shelves">+ Стеллажи</option></select><select id="cabSpelling" aria-label="Написание Дефитс" hidden><option value="defitts">defitts</option><option value="defits">defits</option></select><button id="typeSwitch" hidden></button><button id="linCase" hidden>Заглавная L</button><button id="typePair" hidden></button>
 <button id="typePrev" hidden aria-label="Предыдущий вариант">←</button><button id="typeNext" hidden aria-label="Следующий вариант">→</button><button id="back" hidden>Весь лист</button>
 <button id="play">Пауза</button><button id="invert" aria-pressed="false">Негатив</button>
@@ -210,6 +219,14 @@ body.negative:has(.catSheet){background:#191a1c;--bg:#191a1c;--edge:#393b40}
  <option value="КОД / КОМОД">В две строки</option>
  <option value="icon">Только знак</option></select>
  <button id="kkStill" title="Сохранить текущий кадр в SVG">SVG кадра</button>
+</div>
+<div id="linSpacing" hidden>
+ <label for="spaceLin">Между буквами</label>
+ <button id="lMinus" aria-label="Уменьшить интервал">−</button>
+ <input type="range" id="spaceLin" min="-5" max="24" step="1" value="0" aria-label="Расстояние между буквами в долях высоты L">
+ <button id="lPlus" aria-label="Увеличить интервал">+</button>
+ <output for="spaceLin" id="linValue">0 %</output>
+ <button id="lReset">Исходный</button><button id="lFine">№ 06 · +1 %</button>
 </div>
 <div id="sheet"></div>
 <div hidden id="avaInfo" role="status">Для соцсетей выбирай «PNG для профиля». Фон заполняет весь квадрат, а знак остаётся внутри круга при обрезке. «Круг PNG» сохраняет прозрачные углы.</div>
@@ -469,28 +486,28 @@ const capStudies=[null,null,
   [744,'M372 270A372 372 0 1 1 372 1014A372 372 0 1 1 372 270ZM372 450A192 192 0 1 0 372 834A192 192 0 1 0 372 450Z',32],
   [684,'M684 439A372 372 0 1 0 684 845L532 746A191 191 0 1 1 532 538Z',0]
  ]},
- {name:'Панорама',k:.066,parts:[
-  [675,'M0 53L143 0V862H675V1000H0Z',71],
-  [143,'M0 421L143 368V1000H0Z',116],
-  [650,'M0 1000V421L143 368V448Q216 362 365 362C545 362 650 465 650 637V1000H507V655C507 551 445 496 334 496C223 496 143 565 143 667V1000Z',111],
-  [383,'M0 1000V720C0 504 141 363 383 363V498C232 498 143 582 143 721V1000Z',-20],
-  [730,'M365 361A365 326 0 1 1 365 1013A365 326 0 1 1 365 361ZM365 495A219 192 0 1 0 365 879A219 192 0 1 0 365 495Z',63],
-  [677,'M677 515C610 410 500 361 365 361C156 361 0 497 0 687S156 1013 365 1013Q576 1013 677 859L549 793Q487 879 365 879C238 879 146 796 146 687S238 495 365 495Q487 495 549 581Z',0]
+ {name:'Радиус',k:.068,parts:[
+  [583,'M0 61L145 0V724Q145 861 284 861H583L525 1000H262Q0 1000 0 742Z',68],
+  [145,'M0 96L145 35V171L0 232ZM0 379L145 318V1000H0Z',91],
+  [623,'M0 1000V374L140 315V417C190 345 268 311 361 311C522 311 623 422 623 596V1000H478V621C478 507 423 450 327 450C222 450 145 526 145 646V1000Z',92],
+  [374,'M0 1000V659Q0 318 374 313L315 455Q145 477 145 665V1000Z',-32],
+  [701,'M351 312A351 351 0 1 1 351 1014A351 351 0 1 1 351 312ZM351 454A209 209 0 1 0 351 872A209 209 0 1 0 351 454Z',53],
+  [651,'M651 481A351 351 0 1 0 651 845L524 775A207 207 0 1 1 524 551Z',0]
  ]},
- {name:'Двойной срез',k:.068,parts:[
-  [569,'M0 81L160 0V849H569V1000H0Z',63],
-  [160,'M0 331L160 250V400L0 481ZM0 542L160 461V1000H0Z',79],
-  [620,'M0 1000V390L157 310V407C197 349 274 310 353 310C511 310 620 416 620 602V1000H460V620C460 512 408 461 320 461C229 461 160 530 160 638V1000Z',91],
-  [374,'M0 1000V677C0 463 151 310 374 310V469C241 469 160 549 160 686V1000Z',-16],
-  [706,'M353 308A353 353 0 1 1 353 1014A353 353 0 1 1 353 308ZM353 465A196 196 0 1 0 353 857A196 196 0 1 0 353 465Z',41],
-  [639,'M639 454A353 353 0 1 0 639 868L510 776A195 195 0 1 1 510 546Z',0]
+ {name:'Стык',k:.068,parts:[
+  [683,'M0 77L153 0V854H683L610 1000H0Z',-35],
+  [153,'M0 398L153 321V1000H0L92 815H0Z',90],
+  [615,'M0 1000V392L148 318V415Q217 311 355 311C512 311 615 424 615 600V1000H462V623C462 509 411 457 321 457Q153 457 153 643V1000Z',90],
+  [369,'M0 1000V640C0 443 137 311 369 311V460Q153 460 153 667V1000Z',-18],
+  [709,'M354 312C558 312 709 459 709 663S558 1014 354 1014S0 867 0 663S150 312 354 312ZM354 459C236 459 153 546 153 663S236 867 354 867S556 780 556 663S472 459 354 459Z',53],
+  [652,'M652 475L517 543C477 487 425 459 351 459C234 459 153 545 153 663C153 781 234 867 351 867Q455 867 517 783L652 851Q555 1014 351 1014C150 1014 0 864 0 663C0 462 150 312 351 312Q555 312 652 475Z',0]
  ]}
 ]
-function studyWord(i,fill,capital=false){
+function studyWord(i,fill,capital=false,space=0){
  const {parts:original,k,skew=0}=capital&&i>=2?capStudies[i]:studies[i]
  const parts=capital&&i<2?[initials[i],...original.slice(1)]:original
  let x=0,paths=''
- for(const [width,d,gap] of parts){paths+='<path transform="translate('+x+' 0)" d="'+d+'"/>';x+=width+gap}
+ for(const [width,d,gap] of parts){if(x)x+=space;paths+='<path transform="translate('+x+' 0)" d="'+d+'"/>';x+=width+gap}
  const shift=1000*Math.tan(skew*Math.PI/180)
  return {width:151+k*(x+shift),mark:'<g fill="'+fill+'" fill-rule="evenodd" transform="translate(151 '+(60-598*k)+') scale('+k+') translate('+shift+' 0) skewX('+(-skew)+')">'+paths+'</g>'}
 }
@@ -501,7 +518,7 @@ Object.assign(kerning,{'ШК':129,'КА':45,'АФ':46,'ФЫ':91,'ГА':-44,'АР
 alpha['Ь']=[814,'M0 0H184V359H437C683 359 814 474 814 676S682 1000 437 1000H0ZM184 526V834H421C558 834 627 785 627 677C627 578 554 526 421 526Z']
 Object.assign(kerning,{'НУ':105,'УМ':72,'МИ':151,'ГЕ':141,'ЕР':151,'РА':49,'АС':64,'СИ':104,'ИМ':154,'СТ':47,'УД':-52,'ДИ':78,'ИО':121,'ЕБ':143,'БЕ':105,'ЕЛ':101,'ЛЬ':148})
 function word(name,fill='#000000',tracking=0){
- if(/^linroc №/i.test(name))return studyWord(Number(name.slice(8,10))-1,fill,name.startsWith('L'))
+ if(/^linroc №/i.test(name))return studyWord(Number(name.slice(8,10))-1,fill,name.startsWith('L'),tracking)
  if(name.includes('.'))return quietWord(name,fill)
  if(name.endsWith(' · Семь в кубе'))return word('КУБ 343',fill)
  if(name.includes(' · '))return linrocCut(name,fill)
@@ -1270,7 +1287,7 @@ function setLook(){
  show()
 }
 const inkStyle=()=>coding?"flat":single!==0?false:variant==='classic'?true:variant==='solid'?false:variant
-const duration=()=>mode==='cats'||mode==='komod'||mode==='polkam'?6:12
+const duration=()=>isRetail()?8:mode==='cats'||mode==='komod'||mode==='polkam'?6:12
 function shelfSheet(save=false,still=false){
  const col=negative?'#FFF':'#000'
  const base=word('по.полкам',col)
@@ -1741,6 +1758,72 @@ let withSymbol=false
 let catSVG=null
 let single=motionIndex(location.hash),negative=mode==='cats'||mode==='dots'||mode==='polkam',playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,t=0,prior=performance.now(),parts=[],lastFrame=''
 // Shared furniture loop for the lettering sheets and their exported SVGs.
+
+// A display bay replicates, aligns and becomes a counter. Parallel projection, solid faces.
+function retailMotion(download=false,still=false){
+ const blue='#0000f5',ice='#bdceff',white='#fff'
+ const keys=[
+ // seconds, bay width, height, spacing, scale of side bays, counter, till, yaw
+ [0,47,75,0,0,0,0,1],
+ [.46,47,75,0,0,0,0,1],
+ [1.18,28,59,12,.78,0,0,.72],
+ [1.94,28,59,31,1,0,0,.52],
+ [2.62,28,59,31,1,0,0,.52],
+ [3.38,30,32,31,1,1,0,.83],
+ [3.85,30,32,31,1,1,1,.83],
+ [4.64,30,32,31,1,1,1,.83],
+ [4.99,30,32,31,1,1,0,.83],
+ [5.7,28,59,31,1,0,0,.52],
+ [6.35,28,59,31,1,0,0,.52],
+ [7.22,30,61,8,.61,0,0,.7],
+ [8,47,75,0,0,0,0,1]]
+ function frame([sec,w,h,g,s,c,p,a]){
+  const paths=[]
+  const dx=15*a,dy=-8,slant=.055*a
+  function panel(col,pts){
+   paths.push([col,pts.map(([x,y,z=0],i)=>(i?'L':'M')+(60+x+dx*(z-.5)).toFixed(2)+' '+(60+y+slant*x+dy*(z-.5)+c*6).toFixed(2)).join('')+'Z'])
+  }
+  const face=(col,l,v,r,b,z=0)=>panel(col,[[l,v,z],[r,v,z],[r,b,z],[l,b,z]])
+  const top=(col,l,v,r,d=1)=>panel(col,[[l,v,0],[l,v,d],[r,v,d],[r,v,0]])
+  const edge=(col,r,v,b,d=1)=>panel(col,[[r,v,0],[r,v,d],[r,b,d],[r,b,0]])
+  for(const dir of [1,0,-1]){
+   const k=dir?s:1,l=dir*g-w*k/2,r=dir*g+w*k/2,b=h*k/2,y=-b
+   const f=2.8*k,t=2.05*k
+   face(ice,l+f,b,r-f,b+2*k)
+   edge(ice,r,y,b,dir===1?k:Math.max(0,k-s))
+   top(white,l,y,r+(dir===1?0:1.1*s*c),k)
+   face(white,l,y,r,b)
+   face(blue,l,y+.5*k,r,y+(.5+1.15*(1-c))*k)
+   const end=y+(h*.69*(1-c)+3.9*c)*k
+   face(blue,l+f,y+3.9*k,r-f,end)
+   edge(ice,l+f,y+3.9*k,end,k*.24*(1-c))
+   for(const u of [1/3,2/3]){
+     const shelf=y+3.9*k+(end-y-3.9*k)*u
+     face(white,l+f,shelf,r-f,shelf+t*(1-c))
+   }
+   face(blue,l,end+1.6*k,r,end+3.1*k)
+   const m=(l+r)/2
+   face(blue,m-.85*k,end+2*k,m+.85*k,b)
+   face(blue,r-1*k,y+1.5*k,r,b)
+  }
+  const v=-h/2-c*7
+  face(white,13-2*p,v-10*p,13+2*p,v+4*p)
+  face(white,13-11*p,v-21*p,13+11*p,v-7*p)
+  face(blue,13-8.8*p,v-18.5*p,13+8.8*p,v-9*p)
+  return paths
+ }
+ const all=keys.map(frame),times=keys.map(x=>x[0]/8).join(';'),ease=keys.slice(1).map(()=>'.4 0 .22 1').join(';')
+ let ix=keys.findIndex(k=>k[0]>=t);ix=ix<1?1:ix
+ const u=Math.min(1,Math.max(0,(t-keys[ix-1][0])/(keys[ix][0]-keys[ix-1][0]))),f=u*u*(3-2*u)
+ const base=still?frame(keys[ix].map((v,j)=>v*f+keys[ix-1][j]*(1-f))):all[0]
+ return '<defs><g id="motion"><rect width="120" height="120" fill="'+blue+'"/>'+base.map(([col,d],i)=>
+  '<path fill="'+col+'" d="'+d+'">'+(still?'':'<animate attributeName="d" values="'+all.map(k=>k[i][1]).join(';')+'" keyTimes="'+times+'" calcMode="spline" keySplines="'+ease+'" dur="8s" repeatCount="indefinite"/>')+'</path>').join('')+'</g></defs>'
+}
+
+const linParams=new URLSearchParams(location.search||'')
+const isLin=()=>mode==='linroc-cap'||mode==='linroc'
+const isRetail=()=>isLin()&&linUse==='shop'&&!lettersOnly
+let linUse=linParams.get('scene')==='home'?'home':'shop',linSpace=Math.max(-5,Math.min(24,Math.round(Number(linParams.get('space'))||0)))
 function fullMotion(download){
  const samples=download?Array.from({length:145},(_,i)=>furniture(i/12)):null
  const paths=furniture(download?0:t).map(({d,c},j)=>{
@@ -1749,7 +1832,7 @@ function fullMotion(download){
  }).join('')
  return '<defs><g id="motion"><rect width="120" height="120" fill="#0000F5"/><g transform="translate(60 60) scale(.925)">'+paths+'</g></g></defs>'
 }
-function displaySheet(download=false){
+function displaySheet(download=false,still=false){
  const one=narrow.matches&&!download
  const ger=mode==='gerasimov',lin=mode==='linroc'||mode==='linroc-cap'
  const pair=lin&&single>=0&&compareOriginal
@@ -1759,16 +1842,16 @@ function displaySheet(download=false){
  const ink=negative?'#fff':'#08090c',paper=negative?'#000':'#fff'
  const rule=negative?'#37373b':'#e1e3ea',sub=negative?'#cbccd2':'#505361'
  const cols=lin&&!large&&!one&&!pair?2:1
- const logos=arr.map(n=>word(n,ink,ger?44:0))
+ const logos=arr.map(n=>word(n,ink,ger?44:lin?linSpace*5:0))
  const pad=textOnly?151:0
- const width=Math.max(...logos.map(q=>q.width-pad))
+ const width=Math.max(...logos.map((q,j)=>q.width-pad+(lin&&arr[j]!=='Linroc'?(50-5*linSpace)*5*.068:0)) , ...logos.map(q=>q.width-pad))
  const scale=ger?1:large?1:lin?1:1.04
  const cw=ger?(one?620:1220):(large?width+46:lin?scale*width+74:scale*width+100)
  const rh=ger?(one?184:174):large?(textOnly?119:162):lin?(textOnly?150:202):172
  const W=Math.ceil(cw*cols),H=Math.ceil(arr.length/cols)*rh
  const base='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" aria-label="'+(lin?names[0].split(' ')[0]:ger?'Герасимов':'Нуми Руми')+'"><title>'+arr.join(' · ')+'</title>'
  const type=(str,x,y,size,color,extras='')=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" font-family="Arial,Helvetica,sans-serif" font-size="'+size+'" '+extras+'>'+str+'</text>'
- let body=textOnly?'':fullMotion(download)
+ let body=textOnly?'':isRetail()?retailMotion(download,still):fullMotion(download)
  if(!download||!large||ger)body+='<rect width="100%" height="100%" fill="'+paper+'"/>'
  if(cols===2)body+='<path d="M'+cw+' 12V'+(H-12)+'" stroke="'+rule+'"/>'
  arr.forEach((n,i)=>{
@@ -2003,6 +2086,13 @@ const host=el('sheet')
  el('typeSwitch').hidden=!study||pet
  el('catLayout').hidden=el('stillCat').hidden=!pet
  host.classList.toggle('catSheet',pet)
+ el('linSpacing').hidden=!lin
+ el('linScene').hidden=!lin||lettersOnly
+ el('linScene').value=linUse
+ el('spaceLin').value=linSpace
+ el('linValue').textContent=(linSpace>0?'+':'')+(linSpace/2).toLocaleString('ru-RU')+' %'
+ el('lMinus').disabled=linSpace===-5
+ el('lPlus').disabled=linSpace===24
  el('linCase').hidden=!lin
  el('linCase').textContent=mode==='linroc'?'Заглавная L':'Строчная l'
  el('typePair').hidden=!lin||single<0
@@ -2013,8 +2103,8 @@ const host=el('sheet')
   el('save').textContent=onlyWords?'Скачать SVG':'SVG с анимацией'
  }
  host.innerHTML=newAva?newAvatars():ava?avatarPanel():shelf?shelfSheet():mode==='komod'?kkSheet():sheetMarkup()
- catSVG=pet?host.querySelector('svg'):null
- if(catSVG){catSVG.pauseAnimations();catSVG.setCurrentTime(t);setTimer()}
+ catSVG=pet||isRetail()?host.querySelector('svg'):null
+ if(catSVG){if(t>duration())t=0;catSVG.pauseAnimations();catSVG.setCurrentTime(t);setTimer()}
  kkScenes=mode==='komod'||shelf?KK.bind(host):[]
  host.classList.toggle('single',single>=0)
  parts=Array.from(host.querySelectorAll('#motion path'))
@@ -2067,6 +2157,20 @@ function stepType(delta){
 }
 el('typePrev').onclick=()=>stepType(-1)
 el('typeNext').onclick=()=>stepType(1)
+function updateLin(value){
+ linSpace=Math.max(-5,Math.min(24,Math.round(Number(value)||0)))
+ const url=new URL(location.href)
+ if(linSpace)url.searchParams.set('space',linSpace);else url.searchParams.delete('space')
+ if(linUse==='home')url.searchParams.set('scene','home');else url.searchParams.delete('scene')
+ history.replaceState(null,'',url)
+ show()
+}
+el('linScene').onchange=e=>{linUse=e.target.value;t=0;prior=performance.now();updateLin(linSpace)}
+el('spaceLin').oninput=e=>updateLin(e.target.value)
+el('lMinus').onclick=()=>updateLin(linSpace-1)
+el('lPlus').onclick=()=>updateLin(linSpace+1)
+el('lReset').onclick=()=>updateLin(0)
+el('lFine').onclick=()=>{mode='linroc-cap';names=presets[mode];single=5;compareOriginal=false;linUse='shop';lettersOnly=false;typeURL(single);t=0;prior=performance.now();updateLin(2);window.scrollTo(0,0)}
 el('catLayout').onchange=e=>{catLayout=e.target.value;show()}
 function saveCat(still){
  saveFile(Cats.sheet(true,still),'NUMI-RUMI-'+(single<0?'all':String(single+1).padStart(2,'0'))+'-'+catLayout+(still?'-frame':'-loop'))
@@ -2105,6 +2209,7 @@ const kkFile=()=>coding?'KOD-KOMOD-'+(ccKeys[single]||'code')+'-'+devScript+'-'+
 el('save').onclick=()=>{
  if(mode==='cats')return saveCat(false)
  if(mode==='wardrobes')return saveFile(sheetMarkup(true),'Wardrobes-'+(single<0?(trioCab?'Gerasimov-Linroc-Artroc':'all-'+cabName(8)):cabName(single)+'-0'+(single%2+1))+(cabCaption?'-'+cabCaption:'')+(monoCab?'-mono':'')+(negative?'-dark':''))
+ if(isLin())return saveFile(sheetMarkup(true),'Linroc-'+(single<0?'all':(single+1))+(mode==='linroc-cap'?'-L':'-l')+'-'+(lettersOnly?'word':linUse)+'-space'+linSpace)
  if(isStudy())return saveFile(sheetMarkup(true),mode+(single<0?'-all':'-'+(single+1))+(compareOriginal?'-pair':'')+(gerLatin?'-latin':lettersOnly?'-type':mode==='gerasimov'?'-ru':'-cycle'))
  if(mode==='polkam')return saveFile(shelfSheet(true),'Po-polkam')
  if(mode==='komod')return saveFile(kkSheet(true),kkFile()+'-loop')
@@ -2125,7 +2230,7 @@ window.onhashchange=()=>{
  compareOriginal=location.hash.endsWith('-pair');lettersOnly=false;gerLatin=false
  const prev=mode;mode=modeOf(location.hash);loadLook(location.hash)
  if(['polkam','dots','cats'].includes(mode)||['polkam','dots','cats'].includes(prev))negative=['polkam','dots','cats'].includes(mode)
- if(mode==='cats'||prev==='cats'||mode==='komod'||prev==='komod'||mode==='polkam'||prev==='polkam'){previousY=0;t=0;prior=performance.now()}
+ if(isLin()||prev==='linroc-cap'||prev==='linroc'||mode==='cats'||prev==='cats'||mode==='komod'||prev==='komod'||mode==='polkam'||prev==='polkam'){previousY=0;t=0;prior=performance.now()}
  names=namesFromUrl(location.hash);single=motionIndex(location.hash);show();window.scrollTo(0,0)
 }
 narrow.addEventListener('change',show)
