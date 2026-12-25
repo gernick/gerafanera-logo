@@ -101,8 +101,8 @@ function roundBrand(name,fill){
    paths+='<path transform="translate('+x+' 0)" d="'+d+'"/>'
    x+=w+(i===name.length-1?0:pairs[name.slice(i,i+2)]??61)
  }
- const h=name.includes('g')?34.4:36.5
- return {width:151+x*.047+2,mark:'<g fill="'+fill+'" fill-rule="evenodd" transform="translate(151 '+h+') scale(.047)">'+paths+'</g>'}
+ const h=name.includes('g')?28:30.625
+ return {width:151+x*.05875+2,mark:'<g fill="'+fill+'" fill-rule="evenodd" transform="translate(151 '+h+') scale(.05875)">'+paths+'</g>'}
 }
 function word(name,fill='#000000'){
  if(/[a-z]/.test(name)&&Array.from(name).every(c=>Object.hasOwn(roundGlyphs,c)))return roundBrand(name,fill)
@@ -200,7 +200,7 @@ let single=-1,negative=false,playing=!matchMedia('(prefers-reduced-motion: reduc
 function sheetMarkup(download=false){
  const list=single===-1?names:[names[single]],fill=negative?'#FFFFFF':'#000000',paper=negative?'#221F20':'#FFFFFF',rule=negative?'#454143':'#E8E9EE'
  const logos=list.map(n=>word(n,fill)),large=list.length===1
- const cols=large?1:2
+ const cols=list.length<=3?1:2
  const cw=64+Math.ceil(.7*Math.max(...logos.map(l=>l.width))),rh=large?174:110
  const W=cw*cols,H=Math.ceil(list.length/cols)*rh
  let grid=''
