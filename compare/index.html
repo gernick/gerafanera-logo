@@ -66,6 +66,7 @@ body.negative{background:#000;--bg:#000;--edge:#313131;--muted:#b9b9b9}
 @media(max-width:970px){#sheet.lab:not(.single) svg{max-height:none}#kkFocus{flex-basis:100%;justify-content:center}}
 @media(max-width:690px){#sheet.lab{align-content:start}#kkTools{gap:6px}#kkTools .colors button{width:28px;height:28px;padding:1px}#kkTools .colors button:before{height:20px;width:20px}#kkType,#kkTools button{font-size:12px;padding:6px 5px}#kkType{max-width:135px}#sheet.lab.single svg{max-height:calc(100svh - 242px)}#sheet.lab:not(.single) svg{min-height:0}}
 @media(max-height:520px) and (orientation:landscape){#sheet.lab.single svg{max-height:calc(100svh - 152px)}#kkFocus{flex-basis:auto}}
+#swapCat{display:inline-flex;align-items:center;font-size:13px;min-height:32px;padding:6px 10px}#swapCat[hidden]{display:none}@media(max-width:690px){#swapCat{font-size:12px;padding:6px;margin:auto}}
 </style></head>
 <body><main>
 <nav aria-label="Просмотр"><header><a href="../" title="Конструктор логотипа">GERA</a><span>Весь цикл</span></header>
@@ -79,6 +80,7 @@ body.negative{background:#000;--bg:#000;--edge:#313131;--muted:#b9b9b9}
 </div>
 <div id="kkTools" hidden>
  <div id="kkFocus" hidden><button id="kkPrev" aria-label="Предыдущая анимация">←</button><strong id="kkName"></strong><button id="kkNext" aria-label="Следующая анимация">→</button></div>
+ <a id="swapCat" hidden href="#komod-1-classic">Сравнить с исходной</a>
  <div class="colors" role="group" aria-label="Цвет знака">
  <button data-palette="0" style="--pad:#0000f5;--dot:#fff" aria-label="Синий и белый" title="Синий и белый"></button>
  <button data-palette="1" style="--pad:#000;--dot:#c0ff19" aria-label="Лайм на чёрном" title="Лайм на чёрном"></button>
@@ -411,7 +413,7 @@ const TWOPI=Math.PI*2
 const fmt=vs=>vs.map(num).join(' ')
 const roundPath=pts=>'M'+pts.map(p=>fmt(p)).join('L')+'Z'
 const modes=['КОД КОМОД','код.комод','КОД КОМОД','КОД / КОМОД','КОД КОМОД','код.комод','КОД КОМОД','КОД / КОМОД','код.комод','КОД КОМОД']
-function frame(id,time,pal=0){
+function frame(id,time,pal=0,classic=false){
  const [b,w,a]=palettes[pal]
  const t=((time%6)+6)%6
  const seq=[]
@@ -454,7 +456,82 @@ function frame(id,time,pal=0){
  rect(0,0,120,120,b)
 
 
- if(id===0){
+ if(id===0&&!classic){
+  // One continuous cabinet. Two horizontal joints contract as side doors extend.
+  // Frame zero is already the mascot pose, even for a still or reduced motion.
+  const ease=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2
+  const step=(a,z)=>ease(Math.max(0,Math.min(1,(t-a)/(z-a))))
+  const pulse=(a,z,c,d)=>step(a,z)-step(c,d)
+  const peek=win(t,.68,1.03,5.48,5.95)
+  const head=1-peek
+  const hop=win(t,0,.23,.31,.54)+.35*win(t,.61,.72,.74,.88)
+  const look=win(t,.01,.29,.62,.87)
+  const blink=win(t,.406,.469,.50,.568)
+  const open=1-win(t,.91,1.196,5.18,5.54)
+  const wide=pulse(1.172,1.95,2.59,3.32)
+  const high=pulse(2.60,3.46,4.22,5.05)
+  const doors=pulse(1.27,1.95,4.26,4.94)
+  const move=win(t,1.16,1.45,1.48,1.9)+win(t,2.6,2.85,2.92,3.43)+win(t,4.26,4.53,4.55,5.02)
+  const W=71+29*wide-14*high
+  const H=54-20*wide+30*high
+  const half=W/2
+  const base=86+13*open-11*wide+14*high+1.8*move
+  const top=base-H
+  const gap=3.4
+  const row=(H-2*gap)/3
+  const lip=top-1.1*open
+  // Behind the drawer front. A straight occlusion follows its edge.
+  const appear=1-win(t,.925,1.01,5.48,5.56)
+  fade(appear)
+  const cx=60+2.6*look
+  const cy=lip-10.5*head-3.1*hop+21*peek
+  T(cx,cy);rot(-7*look+3*win(t,5.6,5.78,5.81,6));scale(1.19)
+  path('M-17 -3L-16.6 -17Q-16.6 -19.3 -14.5 -17.9L-6 -11.8Q0 -13.5 6 -11.8L14.5 -17.9Q16.6 -19.3 16.6 -17L17 -3C20 8 14 15 0 15S-20 8 -17 -3Z',w)
+  eyes(0,-1,1,b,blink,1.28*look)
+  path('M-2.25 3.15H2.25Q2.58 3.15 2.26 3.8L.55 5.65Q0 6.05 -.55 5.65L-2.26 3.8Q-2.58 3.15 -2.25 3.15Z',b)
+  end();end();end()
+  end()
+  const foot=6+2*wide-2*high
+  for(const dir of [-1,1]){
+   rect(60+dir*(half-8)-2.5,base-.8,5,foot+.8,w,.7)
+  }
+  rect(60-half,top,W,H,w,1.45)
+  // One cut-out in the top drawer. The tray projects forward slightly as it opens.
+  const lift=2.2*open
+  const trayW=half+lift
+  const cut=step(1.2,1.55)-step(4.56,4.96)
+  rect(60-trayW,lip,trayW*2,row+1.1*open,w,1.5)
+  const halfJoint=half-doors*(half-16.5)-16.5*high
+  for(let n=1;n<=2;n++){
+   const cy=top+(row+gap)*n-gap
+   const length=halfJoint*(1-E(doors,n===1 ? .04 : .20,n===1 ? .57 : .71))
+   rect(60-length,cy,2*length,gap,b)
+  }
+  // The low sideboard's recess becomes the meeting line of the two tall doors.
+  const seam=gap*E(doors,.04,.72)
+  for(const dir of [-1,1]){
+   const x=60+dir*(halfJoint+gap*.5*(1-high))
+   rect(x-seam*.5,top-.2,seam,H+.4,b)
+  }
+  const recess=E(wide,.50,.986)
+  const shelf=13.1*recess
+  for(const dir of [-1,1]){
+   const h=11.6*recess
+   rect(60-shelf,top+H/2+dir*(h/2+1.76)-h/2,2*shelf,h,b,.7)
+  }
+  const pull=5.15*E(high,.84,1)
+  dot(60,top+H*.53,pull,b)
+  // A single shallow scoop. Its negative space echoes the cat's ears.
+  const tab=1-cut
+  path('M'+fmt([60-8*tab,lip-.3])+'q'+fmt([1.6*tab,5.2*tab,5.1*tab,5.2*tab])+'h'+fmt([5.8*tab])+'q'+fmt([3.5*tab,0,5.1*tab,-5.2*tab])+'Z',b)
+  for(const dir of [-1,1]){
+   const paw=1-win(t,.807+dir*.039,.996+dir*.039,5.55+dir*.058,5.86+dir*.058)
+   T(60+dir*14.6,lip-1-.65*hop*dir);scale(paw)
+   rect(-5.7,-5.2,11.4,11.5,b,5.6)
+   rect(-3.94,-4.1,7.88,8.37,w,3.94)
+   end();end()
+  }
+ }else if(id===0){
   const u=(t+2)%6
   const peek=win(u,.91,1.55,3.1,3.6), open=win(u,.34,.87,3.73,4.22)
   const look=win(u,1.68,1.96,2.84,3.06), blink=win(u,2.29,2.38,2.42,2.53)
@@ -675,10 +752,10 @@ function frame(id,time,pal=0){
 }
 
 
-function art(id,time,pal,animated=false){
- const values=frame(id,time,pal)
+function art(id,time,pal,animated=false,classic=false){
+ const values=frame(id,time,pal,classic)
  const n=120
- const steps=animated?Array.from({length:n+1},(_,j)=>frame(id,time+j*6/n,pal)):null
+ const steps=animated?Array.from({length:n+1},(_,j)=>frame(id,time+j*6/n,pal,classic)):null
  let svg=''
  for(let i=0;i<values.length;i++){
   if(!values[i]){svg+='</g>';continue}
@@ -707,9 +784,9 @@ function bind(host){
   id:+g.dataset.kk, nodes:Array.from(g.querySelectorAll('*')), prev:[]
  }))
 }
-function draw(scenes,time,pal){
+function draw(scenes,time,pal,classic=false){
  for(const obj of scenes){
-  const now=frame(obj.id,time,pal)
+  const now=frame(obj.id,time,pal,classic)
   let i=0
   for(const step of now){
    if(!step)continue
@@ -723,7 +800,8 @@ return {frame,art,bind,draw,names,modes,palettes}
 })()
 
 let kkScenes=[],kkPalette=0,kkLabel='auto'
-const motionIndex=hash=>/^#komod-(10|[1-9])$/.test(hash)?Number(hash.slice(7))-1:-1
+let classic=location.hash==="#komod-1-classic"
+const motionIndex=hash=>hash==="#komod-1-classic"?0:/^#komod-(10|[1-9])$/.test(hash)?Number(hash.slice(7))-1:-1
 const duration=()=>mode==='komod'?6:12
 function kkSheet(save=false,still=false){
  const large=single>=0
@@ -745,7 +823,7 @@ function kkSheet(save=false,still=false){
   const action=(large?'Свернуть ':'Увеличить ')+label
   const click=save?'':' class="brand" role="button" tabindex="0" aria-label="'+action+'"'
   const hit=save?'':'<rect x="1" y="1" width="'+(cw-2)+'" height="'+(rh-2)+'" class="hit" fill="transparent"/>'
-  const markup=KK.art(id,save&&!still?0:t,kkPalette,save&&!still)
+  const markup=KK.art(id,save&&!still?0:t,kkPalette,save&&!still,classic&&large)
   const iconScale=simple?1:.74
   const sx=simple?(cw-120)/2:21
   const sy=simple?(large?0:16):(rh-120*iconScale)/2
@@ -771,13 +849,18 @@ function kkSetup(host){
  el('save').textContent=active?'SVG с анимацией':'Скачать SVG'
  if(active){
   document.querySelector('header span').textContent='Код Комод · '+(single<0?'10 вариантов':(String(single+1).padStart(2,'0')+' / 10'))
-  el('kkName').textContent=single>=0?KK.names[single]:''
+  el('kkName').textContent=single===0&&classic?'Кот в комоде · исходная':single>=0?KK.names[single]:''
+  el('swapCat').hidden=single!==0
+  el('swapCat').href=classic?'#komod-1':'#komod-1-classic'
+  el('swapCat').textContent=classic?'С трансформацией':'Сравнить с исходной'
   el('kkType').value=kkLabel
   document.querySelectorAll('[data-palette]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.palette===kkPalette)))
  }
  setTimer()
 }
 function changeLook(i){
+ classic=false
+ if(i===0){t=0;prior=performance.now()}
  single=i
  history.replaceState(null,'',i<0?'#komod':'#komod-'+(i+1))
  show()
@@ -903,7 +986,7 @@ function paint(){
  let key=mode+' '+(mode==='komod'?Math.floor(t*36):t.toFixed(2))
  if(key===lastFrame)return
  lastFrame=key
- if(mode==='komod'){KK.draw(kkScenes,t,kkPalette);setTimer();return}
+ if(mode==='komod'){KK.draw(kkScenes,t,kkPalette,classic&&single===0);setTimer();return}
  for(const p of panelNodes){
   const i=+p.dataset.panel,[,x,y]=slats[i],s=shift7(t,i)
   const value='translate('+(x*s).toFixed(3)+' '+(y*s).toFixed(3)+')'
@@ -932,7 +1015,7 @@ function saveFile(art,name){
  link.href=URL.createObjectURL(blob);link.download=name+'.svg'
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
-const kkFile=()=> 'KOD-KOMOD-'+(single<0?'all':String(single+1).padStart(2,'0'))+['-blue','-night','-lime','-mono'][kkPalette]
+const kkFile=()=> 'KOD-KOMOD-'+(single<0?'all':String(single+1).padStart(2,'0'))+(single===0?(classic?'-classic':'-transform'):'')+['-blue','-night','-lime','-mono'][kkPalette]
 el('save').onclick=()=>{
  if(mode==='komod')return saveFile(kkSheet(true),kkFile()+'-loop')
  const name=single<0?'GERA-'+(mode||'sheet')+'-'+names.length:names[single].replace(' / ','-stack-').replaceAll(' ','-').replaceAll(':','-')
@@ -944,14 +1027,15 @@ el('kkPrev').onclick=()=>changeLook((single+9)%10)
 el('kkNext').onclick=()=>changeLook((single+1)%10)
 document.querySelectorAll('[data-palette]').forEach(b=>b.onclick=()=>{kkPalette=+b.dataset.palette;show()})
 window.onhashchange=()=>{
- const prev=mode;mode=modeOf(location.hash)
+ const prev=mode;mode=modeOf(location.hash);classic=location.hash==="#komod-1-classic"
  if(mode==='dots'||prev==='dots')negative=mode==='dots'
- if(mode==='komod'||prev==='komod'){previousY=0;t=0}
+ if(mode==='komod'||prev==='komod'){previousY=0;t=0;prior=performance.now()}
  names=namesFromUrl(location.hash);single=motionIndex(location.hash);show();window.scrollTo(0,0)
 }
 narrow.addEventListener('change',show)
 document.addEventListener('keydown',e=>{if(mode==='komod'&&single>=0&&!['INPUT','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();changeLook((single+(e.key==='ArrowLeft'?9:1))%10);return}if(e.key==='Escape'&&single>=0){leaveZoom()}if(e.code==='Space'&&e.target===document.body){e.preventDefault();run(!playing)}})
 function tick(now){if(playing&&(parts.length||kkScenes.length)){t=(t+Math.max(0,now-prior)/1000)%duration();paint()}prior=now;requestAnimationFrame(tick)}
+document.addEventListener('visibilitychange',()=>{prior=performance.now()})
 show();run(playing);requestAnimationFrame(tick)
 </script>
 </body></html>
