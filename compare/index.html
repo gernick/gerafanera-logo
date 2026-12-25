@@ -146,6 +146,7 @@ body.negative:has(#sheet.shelf){--bg:#000;background:#000}
 @media(max-width:690px){#sheet.lettering:not(.single) svg{max-height:none}#oldType,#typeSwitch,#typePair{font-size:13px;padding:7px 9px}}
 @media(max-height:540px){#sheet.lettering:not(.single) svg{max-height:none}}
 
+ #cabSpelling{border:1px solid var(--edge);background:var(--bg);color:var(--fg);border-radius:7px;min-height:38px;padding:7px 10px;font:inherit;font-size:.875rem;cursor:pointer}
  #sheet.cabinetGrid:not(.single){flex:0 auto;align-content:start}
  #sheet.cabinetGrid:not(.single) svg{max-height:none}
  :fullscreen #sheet.cabinetGrid:not(.single) svg{max-height:calc(100svh - 220px)}
@@ -159,13 +160,13 @@ body.negative:has(#sheet.shelf){--bg:#000;background:#000}
 </select>
 <a hidden id="codeNav" href="#code">Код и кот</a><a hidden id="avaNav" href="#avatars">Аватарки</a>
 <a id="rankView" hidden href="#nine">9 на листе</a>
-<a hidden id="oldType" href="#lin"></a><button id="typeSwitch" hidden></button><button id="typePair" hidden></button>
+<a hidden id="oldType" href="#lin"></a><select id="cabSpelling" aria-label="Написание Дефитс" hidden><option value="defitts">defitts</option><option value="defits">defits</option></select><button id="typeSwitch" hidden></button><button id="typePair" hidden></button>
 <button id="typePrev" hidden aria-label="Предыдущий вариант">←</button><button id="typeNext" hidden aria-label="Следующий вариант">→</button><button id="back" hidden>Весь лист</button>
 <button id="play">Пауза</button><button id="invert" aria-pressed="false">Негатив</button>
 <button id="full">Во весь экран</button><button id="save">Скачать SVG</button>
 </nav>
 <div id="views" role="group" aria-label="Листы">
-<a href="#rank">Рейтинг</a><a href="#wardrobes">Шкафы · 10</a><a href="#komod">Код Комод</a><a href="#code">Код и кот</a><a href="#avatars">Аватарки</a><a id="oldAv" href="#avatars-old" hidden>Прежние варианты</a><a href="#digits">Цифры</a><a href="#dots">С точкой</a><a href="#polkam">по.полкам</a><a href="#trio">Три имени</a><a href="#rhyme">Рифмы</a><a href="#linroc">linroc · 6</a><a href="#numi-ru">Numi Rumi</a><a href="#gerasimov">Герасимов</a><a href="#nums">Куб 343</a>
+<a href="#rank">Рейтинг</a><a href="#wardrobes">Шкафы · 01 / 02</a><a href="#komod">Код Комод</a><a href="#code">Код и кот</a><a href="#avatars">Аватарки</a><a id="oldAv" href="#avatars-old" hidden>Прежние варианты</a><a href="#digits">Цифры</a><a href="#dots">С точкой</a><a href="#polkam">по.полкам</a><a href="#trio">Три имени</a><a href="#rhyme">Рифмы</a><a href="#linroc">linroc · 6</a><a href="#numi-ru">Numi Rumi</a><a href="#gerasimov">Герасимов</a><a href="#nums">Куб 343</a>
 <button type="button" id="withSymbol" hidden aria-pressed="false">Добавить знак</button>
 </div>
 <div id="kkTools" hidden>
@@ -1342,99 +1343,118 @@ const ranking=[
  ["GERASIMOV-MEBEL"]
 ]
 const oldRank='LINROC~Linroc~KOD_KOMOD~KOD-KOMOD~NUMI_RUMI~NUMI-RUMI~GIGROC~Gigroc~BLACKRAFT~KUB-343~KUB-343-sign~GERAFANERA~ARTROC~Artroc~POLKI_S-IGOLKI~POLKI-S-IGOLKI~RUCHKI_SHTUCHKI~RUCHKI-SHTUCHKI~GERASIMOV-STUDIO~GERASIMOV~GERASIMOV-MEBEL~REFIT~DEFIT'
-// High contrast Cyrillic capitals drawn for the surname.
-const romanName=[
-[721,'M0 0H718L727 245H701C674 92 643 39 486 39H262V961L396 977V1000H0V977L105 961V39L0 23Z'],
-[775,'M0 0H710L721 224H696Q663 40 504 40H262V463H401Q510 463 527 332H551V632H527Q512 504 401 504H262V960H516Q696 960 744 741H771L739 1000H0V977L105 961V39L0 23Z'],
-[772,'M0 0H402C653 0 772 112 772 270C772 451 606 562 409 562H262V961L395 977V1000H0V977L105 961V39L0 23ZM262 39V522H372C529 522 594 449 594 272C594 94 530 39 370 39Z'],
-[954,'M0 1000V977L97 958L461 -16H501L873 961L954 977V1000H580V977L703 961L597 677H254L151 957L277 977V1000ZM270 633H580L423 207Z'],
-[867,'M818 4H842V297H814C781 110 672 23 524 23C287 23 184 189 184 497C184 813 287 977 514 977C709 977 803 824 839 692H865L836 942Q666 1018 499 1018C197 1018 0 791 0 504C0 201 217 -18 514 -18Q652 -18 775 47Z'],
-[1010,'M0 0H361V23L260 39V852L754 107V39L650 23V0H1010V23L910 39V961L1010 977V1000H650V977L754 961V188L260 934V961L361 977V1000H0V977L103 961V39L0 23Z'],
-[1196,'M0 0H290L620 789L938 0H1196V23L1093 39V961L1196 977V1000H816V977L937 961V124L579 1010H555L180 124V958L309 977V1000H9V977L130 958V42L0 23Z'],
-[962,'M481 -18C757 -18 962 207 962 500C962 792 757 1018 481 1018C205 1018 0 792 0 500C0 207 205 -18 481 -18ZM481 22C273 22 184 182 184 500C184 818 273 978 481 978C689 978 778 818 778 500C778 182 689 22 481 22Z'],
-[821,'M0 0H423C623 0 765 80 765 232C765 352 674 438 497 465C720 491 821 581 821 725C821 896 679 1000 434 1000H0V977L105 961V39L0 23ZM262 40V450H356C542 450 591 385 591 237C591 90 523 40 372 40ZM262 490V960H392C568 960 644 891 644 724C644 567 587 490 373 490Z']
-]
-// Single-stroke architectural alphabet.
-const fineName=[
- [673,'M46 1000V46H673'],[715,'M708 46H46V954H715M46 490H635'],
- [792,'M46 1000V46H427C623 46 746 161 746 341S623 636 427 636H46'],
- [950,'M42 984L448 46H502L908 984M161 708H789'],
- [958,'M914 277C833 119 680 38 512 38C241 38 46 239 46 500S241 962 512 962Q779 962 914 723'],
- [893,'M46 0V948H72L821 52H847V1000'],
- [1084,'M46 1000V50H83L542 798L1001 50H1038V1000'],
- [1014,'M507 38A461 462 0 1 1 507 962A461 462 0 1 1 507 38Z'],
- [816,'M46 46H459C636 46 730 126 730 261Q730 478 457 478H46ZM46 478H457Q770 478 770 715Q770 954 467 954H46Z']
-]
-function signature(kind,ink,extra){
- if(kind==='sans')return word('ГЕРАСИМОВ',ink,extra)
- const roman=kind==='roman',letters=roman?romanName:fineName
- let x=0,p=''
- letters.forEach(([w,d],i)=>{
-   p+='<path transform="translate('+x+' 0)" d="'+d+'"/>'
-   x+=w+(i===8?0:(roman?[60,90,-124,12,87,100,86,82]:[129,152,-12,69,117,156,141,142])[i]+extra)
- })
- const attr=roman?'fill-rule="evenodd" fill="'+ink+'"':'stroke="'+ink+'" fill="none" stroke-width="92"'
- return {width:153+.047*x,mark:'<g transform="translate(151 36.5) scale(.047)" '+attr+'>'+p+'</g>'}
+// Five name studies, always in the same two approved compositions.
+const cabinetNames=['ГЕРАСИМОВ','Gerasimov','ARTROC','GIGROC','defitts']
+const cabinetIds=['ru','gerasimov','artroc','gigroc','defitts']
+const cabinetFormats=['Подпись справа','Знак и подпись']
+let monoCab=false,oneT=location.hash.startsWith('#wardrobes-defits')
+const cabName=i=>i>=8&&oneT?'defits':cabinetNames[i>>1]
+const cabLabel=i=>'0'+(i%2+1)+' · '+cabName(i)
+const cabinetLabels=()=>Array.from({length:10},(_,i)=>cabLabel(i))
+function wardrobeHash(i){
+ if(i<0)return oneT?'#wardrobes-defits':'#wardrobes'
+ const id=i>=8&&oneT?'defits':cabinetIds[i>>1]
+ return '#wardrobes-'+(i<2?'':id+'-')+(1+i%2)
 }
-const cabinetLabels=['Справа от фамилии','На заказ','Буква Г','Классика','Три строки','Открытые двери','Архитектура','Мастерская','Две секции','Фасад']
-let monoCab=false
-function cabinetArt(i,ink,paper,blue){
- const p1='ШКАФЫ',p2='ГАРДЕРОБНЫЕ',pair=p1+' И '+p2
- const order=pair+' НА ЗАКАЗ'
+function surname(ink){
+ const letters=[
+  [989,StudioWord.alpha.G[1],66],
+  [737,'M736 688H166Q184 872 396 872Q520 872 610 777L704 868Q592 1016 390 1016C165 1016 0 859 0 632C0 411 159 247 376 247C598 247 756 402 736 688ZM167 567H572C561 464 489 387 375 387C268 387 186 458 167 567Z',105],
+  [407,'M0 264H159V399Q222 245 407 249V419C267 412 165 496 165 673V1000H0Z',29],
+  [767,'M602 264H767V1000H602V904Q521 1016 353 1016C150 1016 0 849 0 631C0 411 153 247 353 247Q522 247 602 359ZM389 402C262 402 169 502 169 631C169 759 262 861 389 861C515 861 608 759 608 631C608 502 515 402 389 402Z',88],
+  [605,'M0 898L79 776Q203 877 332 877C405 877 452 849 452 799C452 753 400 735 269 702C121 663 32 606 32 478C32 338 148 247 318 247Q468 247 585 336L515 458Q408 385 311 385C238 385 193 413 193 460C193 505 253 524 371 556C536 601 605 662 605 782C605 931 486 1016 318 1016Q128 1016 0 898Z',91],
+  [201,'M18 264H183V1000H18ZM101 -53A100 100 0 1 1 101 147A100 100 0 1 1 101 -53Z',114],
+  [1181,'M0 264H162V362Q235 247 385 247Q541 247 607 381Q699 247 862 247C1058 247 1181 360 1181 567V1000H1016V594Q1016 402 846 402C737 402 668 480 668 599V1000H503V593Q503 402 340 402C231 402 165 482 165 602V1000H0Z',93],
+  [770,'M385 247A385 385 0 1 1 385 1017A385 385 0 1 1 385 247ZM385 402C261 402 169 501 169 632C169 763 261 862 385 862C508 862 601 763 601 632C601 501 508 402 385 402Z',23],
+  [750,'M0 264H181L377 806L572 264H750L459 1000H291Z',0]
+ ]
+ let x=0,p=''
+ for(const [width,d,gap] of letters){p+='<path transform="translate('+x+' 0)" d="'+d+'"/>';x+=width+gap}
+ return {ratio:x/1000,svg:'<g fill="'+ink+'" fill-rule="evenodd" transform="scale(.001)">'+p+'</g>'}
+}
+// The blue dot and shared crossbar are independent of installed fonts.
+function linkedName(ink,blue,short){
+ const d='M67 0H82V105H67V95Q57 107 39 107C16 107 0 90 0 68C0 46 17 29 39 29Q57 29 67 42ZM42 43C26 43 16 54 16 68C16 83 26 93 42 93C57 93 67 83 67 68C67 54 57 43 42 43Z'
+ const e='M167 71H108Q110 94 134 94Q146 94 156 83L166 92Q153 107 132 107C109 107 92 91 92 68C92 46 108 29 131 29C154 29 169 46 167 71ZM108 60H152Q149 42 131 42Q113 42 108 60Z'
+ const f='M184 105V45H170V32H184V26Q184 -1 210 -1Q219 -1 223 2L221 15Q217 13 211 13Q199 13 199 26V32H219V45H199V105Z'
+ const leg=x=>'<path transform="translate('+x+' 0)" d="M0 14H15V80Q15 93 27 93Q33 93 36 91V104Q31 106 24 106Q0 106 0 81Z"/>'
+ const s='M370 96L378 84Q389 94 403 94Q416 94 416 85Q416 78 398 74Q372 68 372 51C372 38 384 29 402 29Q418 29 430 38L423 50Q413 42 401 42Q388 42 388 50Q388 57 405 61Q431 67 431 84Q431 107 402 107Q384 107 370 96Z'
+ const ext=short?0:55
+ return {ratio:(376+ext)/107,svg:'<g transform="scale('+(1/107)+')" fill="'+ink+'" fill-rule="evenodd"><path d="'+d+e+f+'"/><path d="M231 105V32H'+(310+ext)+'V45H246V105Z"/>'+leg(271)+(short?'':leg(326))+'<path transform="translate('+(ext-55)+' 0)" d="'+s+'"/><rect x="231" y="2" width="15" height="15" fill="'+blue+'"/></g>'}
+}
+function cabinetArt(i,ink,blue){
+ const second=i%2,id=i>>1
  const put=(g,x,y,w,h=w*47/(g.width-153))=>'<g transform="translate('+x+' '+y+') scale('+(w/(g.width-153))+' '+(h/47)+') translate(-151 -36.5)">'+g.mark+'</g>'
- const title=(x,y,w,style='sans',track=25,color=ink,h)=>put(signature(style,color,track),x,y,w,h)
- const sub=(s,x,y,w,track=50,color=ink,h)=>put(word(s,color,track),x,y,w,h)
- const bar=(x,y,w,h,col=ink)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+col+'"/>'
- const shape=(d,c=ink)=>'<path d="'+d+'" fill="'+c+'"/>'
- const lines=(x,y,w,gap,h,col=ink)=>sub(p1,x,y,w*.512,24,col,h)+sub(p2,x,y+gap,w,24,col,h)
- const sym=(x,y,w,data)=>'<g transform="translate('+x+' '+y+') scale('+(w/100)+')">'+data+'</g>'
- const gate=shape('M0 100V0H100V18H18V100ZM30 100V30H70V47H48V100ZM82 30H100V100H82Z',blue)
- const doors=shape('M4 9H47V91H4ZM53 9H96V91H53Z',blue)+shape('M4 9L35 0V100L4 91ZM96 9L65 0V100L96 91Z',paper)+shape('M4 9L30 2V98L4 91ZM96 9L70 2V98L96 91Z',blue)
- switch(i){
- case 0:return title(37,97,377,'sans',12)+bar(435,91,2.3,55,blue)+lines(461,98,204,25,16.4)
- case 1:return sym(55,74,90,gate)+title(167,78,479,'sans',34)+sub(order,167,143,479,69)
- case 2:return sym(155,56,129,shape('M0 0H128V23H28V100H0ZM41 36H64V100H41Z',blue))+lines(346,69,218,39,24)+title(346,147,218,'sans',131,ink,22)
- case 3:return title(105,64,490,'roman',55)+sub(order,128,155,444,214)
- case 4:return title(41,91,359,'sans',-4,ink,55)+lines(426,78,233,30,19)+sub('НА ЗАКАЗ',426,138,146,25,blue,19)
- case 5:return sym(52,75,90,doors)+title(164,78,482,'fine',10)+sub(pair,164,145,482,302)
- case 6:return title(76,64,548,'fine',123)+bar(77,138,545,2.3)+sub(p1,77,157,117,75)+sub(p2,228,157,222,53)+sub('НА ЗАКАЗ',487,157,136,44,blue)
- case 7:return title(68,86,335,'roman',18,ink,59)+bar(426,81,1.9,70)+lines(450,87,185,23,15.5)+sub('НА ЗАКАЗ',450,133,117,20,ink,15.5)
- case 8:return title(93,52,514,'sans',97)+bar(93,129,151,45,blue)+bar(251,129,356,45,ink)+sub(p1,110,141,117,94,paper,20)+sub(p2,284,141,290,147,paper,20)
- case 9:return sym(48,74,92,shape('M4 0H92V100H4ZM10 6V94H45V6ZM51 6V54H86V6ZM51 60V94H86V60Z',ink).replace('<path ','<path fill-rule="evenodd" ')+bar(57,13,23,35,blue))+title(164,80,485,'sans',144)+sub('ПРОИЗВОДСТВО ШКАФОВ И ГАРДЕРОБНЫХ',164,146,485,48)
+ const sub=(s,x,y,w,track=50,h)=>put(word(s,ink,track),x,y,w,h)
+ const mark=()=>{
+   if(id===1)return surname(ink)
+   if(id===4)return linkedName(ink,blue,oneT)
+   const g=word(cabName(i),ink,(second?34:12)+(id?16:0))
+   return {ratio:(g.width-153)/47,svg:put(g,0,0,(g.width-153)/47,1)}
  }
+ const logo=mark()
+ const title=(x,y,h)=>'<g transform="translate('+x+' '+y+') scale('+h+')">'+logo.svg+'</g>'
+ if(!second){
+  const originalH=377*47/(word('ГЕРАСИМОВ',ink,12).width-153)
+  const height=[originalH,54,51,51,oneT?69:65][id],width=height*logo.ratio
+  const left=(377-width)/2
+  const divider=435-left
+  return title(37+left,97+(originalH-height)/2,height)
+    +'<rect x="'+divider+'" y="91" width="2.3" height="55" fill="'+blue+'"/>'
+    +sub('ШКАФЫ',divider+26,98,204*.512,24,16.4)+sub('ГАРДЕРОБНЫЕ',divider+26,123,204,24,16.4)
+ }
+ const height=id===0?479/logo.ratio:[0,67,65,67,oneT?87:81][id]
+ const width=height*logo.ratio,size=[90,98,97,99,oneT?117:112][id]
+ const gap=id===0?22:24,left=(700-size-gap-width)/2
+ const gate='<path fill="'+blue+'" transform="translate('+left+' '+(119-size/2)+') scale('+(size/100)+')" d="M0 100V0H100V18H18V100ZM30 100V30H70V47H48V100ZM82 30H100V100H82Z"/>'
+ const x=left+size+gap,y=id===0?78:119-(height+12+width/24)/2
+ return gate+title(x,y,height)+sub('ШКАФЫ И ГАРДЕРОБНЫЕ НА ЗАКАЗ',x,id===0?143:y+height+12,width,id===4?28:id===1?49:69,id===4?15.5:undefined)
 }
 function cabinetSheet(download=false){
- const focus=single>=0, cols=focus||narrow.matches&&!download?1:2
- const count=focus?1:cabinetLabels.length
- const w=700,h=focus?236:244,W=w*cols,H=Math.ceil(count/cols)*h
+ const focus=single>=0, stacked=narrow.matches&&!download&&!focus
+ const cols=focus||stacked?1:2,count=focus?1:names.length
+ const w=700,h=focus?236:stacked?196:178,head=focus||stacked?0:62
+ const W=w*cols,H=Math.ceil(count/cols)*h+head
  const ink=negative?'#fff':'#0b0b0d',paper=negative?'#000':'#fff',accent=monoCab?ink:negative?'#9eafff':'#0000f5'
- const rule=negative?'#353538':'#e2e3e8',muted=negative?'#bbbcc4':'#626573'
- const open='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-label="Герасимов. Шкафы и гардеробные"><title>Герасимов · Шкафы и гардеробные</title>'
+ const rule=negative?'#353538':'#e2e3e8',muted=negative?'#bbbcc4':'#515365'
+ const caption=focus?cabLabel(single):'Шкафы и гардеробные · 5 названий, 2 варианта'
+ const open='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-label="'+caption+'"><title>'+caption+'</title>'
+ const text=(str,x,y,color=muted,size=18)=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" font-family="Arial, sans-serif" font-size="'+size+'">'+str+'</text>'
+ const line=(y)=>'<path d="M16 '+y+'H'+(W-16)+'" stroke="'+rule+'"/>'
  let out='<rect width="100%" height="100%" fill="'+paper+'"/>'
- if(cols===2)out+='<path d="M700 17V'+(H-17)+'" stroke="'+rule+'"/>'
+ if(cols===2){
+  out+='<path d="M700 17V'+(H-17)+'" stroke="'+rule+'"/>'+line(head)
+  for(const [j,label] of cabinetFormats.entries())out+=text('0'+(j+1),j*w+36,39,accent,20)+text(label,j*w+77,39,ink,20)
+ }
  for(let j=0;j<count;j++){
-  const x=(j%cols)*w,y=Math.floor(j/cols)*h,i=focus?single:j,num=String(i+1).padStart(2,'0')
-  if(j>0&&j%cols===0)out+='<path d="M16 '+y+'H'+(W-16)+'" stroke="'+rule+'"/>'
-  const label=num+' · '+cabinetLabels[i]
+  const x=(j%cols)*w,y=Math.floor(j/cols)*h+head,i=focus?single:j
+  if(j>0&&j%cols===0&&j%2===0)out+=line(y)
+  const label=cabLabel(i)
   const attrs=download?'':' class="brand" tabindex="0" role="button" aria-label="'+(focus?'Свернуть ':'Увеличить ')+label+'"'
-  out+='<g transform="translate('+x+' '+y+')"'+attrs+'><title>'+label+'</title>'
+  out+='<g transform="translate('+x+' '+y+')"'+attrs+'>'
   if(!download)out+='<rect x="1" y="1" width="698" height="'+(h-2)+'" fill="transparent" class="hit"/>'
-  if(!focus)out+='<text x="40" y="36" fill="'+muted+'" font-family="Arial, sans-serif" font-size="17">'+label+'</text>'
-  out+='<g transform="translate(0 '+(focus?0:17)+')">'+cabinetArt(i,ink,paper,accent)+'</g></g>'
+  if(stacked)out+=text('0'+(i%2+1),24,34,muted,19)
+  out+='<g transform="translate(0 '+(h/2-118+(stacked?5:0))+')">'+cabinetArt(i,ink,accent)+'</g></g>'
  }
  return open+out+'</svg>'
 }
 const linSet=StudioWord.studies.map(({name},i)=>'linroc №'+String(i+1).padStart(2,'0')+' · '+name)
 const gerLabels=[['ГЕРАСИМОВ','ГЕРАСИМОВ СТУДИО','ГЕРАСИМОВ МЕБЕЛЬ'],['GERASIMOV','GERASIMOV STUDIO','GERASIMOV MEBEL']]
-function typeRoute(hash){return hash.match(/^#(linroc|numi-ru|gerasimov|wardrobes)(?:-(10|[1-9])(-pair)?)?$/)}
+function typeRoute(hash){
+ return hash.match(/^#(wardrobes)(?:-(gerasimov|artroc|gigroc|defitts|defits))?(?:-(10|[1-9]))?$/)||hash.match(/^#(linroc|numi-ru|gerasimov)(?:-([1-6])(-pair)?)?$/)
+}
 const typeIndex=hash=>{
  const m=typeRoute(hash)
+ if(m&&m[1]==='wardrobes'){
+  const id=m[2]==='defits'?'defitts':m[2]||'ru'
+  return m[3]&&Number(m[3])<=2?2*cabinetIds.indexOf(id)+Number(m[3])-1:-1
+ }
  return m&&m[2]&&Number(m[2])<=presets[m[1]].length?Number(m[2])-1:-1
 }
 const isStudy=()=>['wardrobes','linroc','numi-ru','gerasimov'].includes(mode)
 let lettersOnly=false,compareOriginal=location.hash.endsWith('-pair'),gerLatin=false
 const presets={
- wardrobes:cabinetLabels,linroc:linSet,'numi-ru':['NUMI / RUMI','НУМИ / РУМИ'],gerasimov:gerLabels[0],
+ wardrobes:cabinetLabels(),linroc:linSet,'numi-ru':['NUMI / RUMI','НУМИ / РУМИ'],gerasimov:gerLabels[0],
  digits:numberSheet.map(r=>r[0]),dots:dotSheet,
  trio:['linroc','Linroc','gigroc','Gigroc','artroc','Artroc'],
  rank:ranking.flat(),nine:ranking.map(row=>row[0]),
@@ -1456,6 +1476,10 @@ function modeOf(hash){
 }
 let mode=modeOf(location.hash)
 function namesFromUrl(fragment){
+ if(mode==='wardrobes'){
+  oneT=fragment.startsWith('#wardrobes-defits')
+  return cabinetLabels()
+ }
  if(mode==='gerasimov')return gerLabels[Number(gerLatin)]
  if(isStudy())return presets[mode]
  if(mode==='avatars')return ['КОТ КОМОД','КОД КОМОД']
@@ -1728,17 +1752,19 @@ const host=el('sheet')
  const ref=el('oldType')
  const activeName=single>=0?names[single]||'':''
  host.classList.toggle('cabinetGrid',cab)
- const go=cab?['gerasimov','Шапки сайта']:ger?['wardrobes','10 логотипов']:lin&&single<0?['lin','Ранние версии']:mode==='numi-ru'&&single<0?['numi','Другие компоновки']:
+ const go=cab?['gerasimov','Шапки сайта']:ger?['wardrobes','Шкафы · 01 / 02']:lin&&single<0?['lin','Ранние версии']:mode==='numi-ru'&&single<0?['numi','Другие компоновки']:
  mode==='lin'||!study&&/^linroc/i.test(activeName)?['linroc','6 строчных']:
  mode==='numi'||!study&&/^numi/i.test(activeName)?['numi-ru','НУМИ РУМИ']:
  !study&&/^gerasimov/i.test(activeName)?['gerasimov','Три шапки сайта']:null
  ref.hidden=!go
  if(go){ref.href='#'+go[0];ref.textContent=go[1]}
  el('typePrev').hidden=el('typeNext').hidden=!study||single<0
+ el('cabSpelling').hidden=!cab||single>=0&&single<8
+ el('cabSpelling').value=oneT?'defits':'defitts'
  el('typeSwitch').hidden=!study
  el('typePair').hidden=!lin||single<0
  if(study){
-  document.querySelector('header span').textContent=cab?(single<0?'Герасимов · Шкафы и гардеробные':String(single+1).padStart(2,'0')+' · '+activeName):ger?'Шапка сайта':single>=0?activeName:lin?'linroc · 6 начертаний':'NUMI RUMI · НУМИ РУМИ'
+  document.querySelector('header span').textContent=cab?(single<0?'Шкафы · 5 названий':activeName):ger?'Шапка сайта':single>=0?activeName:lin?'linroc · 6 начертаний':'NUMI RUMI · НУМИ РУМИ'
   el('typeSwitch').textContent=cab?(monoCab?'Синий акцент':'Монохром'):ger?(gerLatin?'Кириллица':'Латиница'):lettersOnly?'Со знаком':'Без знака'
   el('typePair').textContent=compareOriginal?'Только новый':'Сравнить с Linroc'
   el('save').textContent=onlyWords?'Скачать SVG':'SVG с анимацией'
@@ -1795,7 +1821,15 @@ function stepType(delta){
 }
 el('typePrev').onclick=()=>stepType(-1)
 el('typeNext').onclick=()=>stepType(1)
-function typeURL(i){history.replaceState(null,'','#'+mode+(i<0?'':'-'+(i+1)+(compareOriginal?'-pair':'')))}
+el('cabSpelling').onchange=e=>{
+ oneT=e.target.value==='defits'
+ names=cabinetLabels()
+ typeURL(single)
+ show()
+}
+function typeURL(i){
+ if(mode==='wardrobes')return history.replaceState(null,'',wardrobeHash(i))
+ history.replaceState(null,'','#'+mode+(i<0?'':'-'+(i+1)+(compareOriginal?'-pair':'')))}
 el('typeSwitch').onclick=()=>{
  if(mode==='wardrobes'){monoCab=!monoCab}
  else if(mode==='gerasimov'){gerLatin=!gerLatin;names=gerLabels[Number(gerLatin)]}
@@ -1813,7 +1847,7 @@ function saveFile(art,name){
 }
 const kkFile=()=>coding?'KOD-KOMOD-'+(ccKeys[single]||'code')+'-'+devScript+'-'+kkPalette: 'KOD-KOMOD-'+(single<0?'all':String(single+1).padStart(2,'0'))+(single===0?'-'+variant:'')+(isContour()?'-'+profile+'-'+tile:'')+(paired?'-pair':['-blue','-night','-lime','-mono'][kkPalette])
 el('save').onclick=()=>{
- if(mode==='wardrobes')return saveFile(sheetMarkup(true),'Gerasimov-wardrobes-'+(single<0?'10-marks':String(single+1).padStart(2,'0'))+(monoCab?'-mono':'')+(negative?'-dark':''))
+ if(mode==='wardrobes')return saveFile(sheetMarkup(true),'Wardrobes-'+(single<0?'all-'+cabName(8):cabName(single)+'-0'+(single%2+1))+(monoCab?'-mono':'')+(negative?'-dark':''))
  if(isStudy())return saveFile(sheetMarkup(true),mode+(single<0?'-all':'-'+(single+1))+(compareOriginal?'-pair':'')+(gerLatin?'-latin':lettersOnly?'-type':mode==='gerasimov'?'-ru':'-cycle'))
  if(mode==='polkam')return saveFile(shelfSheet(true),'Po-polkam')
  if(mode==='komod')return saveFile(kkSheet(true),kkFile()+'-loop')
