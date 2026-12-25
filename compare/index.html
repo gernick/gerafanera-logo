@@ -135,6 +135,10 @@ body.negative:has(#sheet.shelf){--bg:#000;background:#000}
 @media(min-width:816px){.triple .avaBig{width:min(25vw,35svh,320px)}.triple .avaSave a{font-size:12px;padding:9px 7px}.triple .avaSave{gap:5px}}
 @media(max-width:960px){.triple .avaSave a{font-size:12px;padding:8px 5px}#devType{font-size:12px;padding:7px 4px}}
 @media(max-width:540px){#kkTools:has(#devType:not([hidden])){display:flex;justify-content:center}#kkTools:has(#devType:not([hidden])) #kkFocus{flex-basis:100%}#kkTools:has(#devType:not([hidden])) #kkStill{margin:0}#codeNav{padding:6px}}
+#rankView{white-space:nowrap}
+@media(max-width:720px){#rankView{font-size:.875rem;padding:8px 10px}}
+@media(max-width:560px){#rankView{font-size:12px;padding:7px 6px}}
+@media(max-width:410px){nav:has(#rankView:not([hidden])) header{flex-basis:auto}nav:has(#rankView:not([hidden])){justify-content:space-between}nav:has(#rankView:not([hidden])) #rankView{order:-1}nav:has(#rankView:not([hidden])) header{order:-2}nav:has(#rankView:not([hidden])) header span{font-size:12px;padding-left:7px}nav:has(#rankView:not([hidden])) #play{min-width:64px}}
 </style></head>
 <body><main>
 <nav aria-label="Просмотр"><header><a href="../" title="Конструктор логотипа">GERA</a><span>Весь цикл</span></header>
@@ -144,6 +148,7 @@ body.negative:has(#sheet.shelf){--bg:#000;background:#000}
  <option value="shapes">Обе формы</option>
 </select>
 <a hidden id="codeNav" href="#code">Код и кот</a><a hidden id="avaNav" href="#avatars">Аватарки</a>
+<a id="rankView" hidden href="#nine">9 на листе</a>
 <button id="back" hidden>Весь лист</button>
 <button id="play">Пауза</button><button id="invert" aria-pressed="false">Негатив</button>
 <button id="full">Во весь экран</button><button id="save">Скачать SVG</button>
@@ -1250,13 +1255,25 @@ function changeLook(i){
 const numberSheet=[["ШКАФ 1:1","Как на экране, так и дома"],["ШАГ 32","Шаг 32 мм в мебельной системе"],["+1 М²","Больше свободного места дома"],["КОМОД 303","Три ящика с каждой стороны, без ручек"],["ПОЛКИ 2×2","Четыре ячейки для начала"],["3 ОСИ","Ширина, высота и глубина"],["0 ЛИШНЕГО","Только нужные вам секции"],["В 4 РУКИ","Вы проектируете, мы делаем"],["СТЫК 90°","Прямой угол как фирменная деталь"],["КОД 001","У каждого проекта свой номер"]]
 const dotSheet=["место.есть","дом.впору","такт.дизайн","паз.дизайн","код.формы","ритм.линий","по.полкам","ваша.ниша","код.комод","код.мебели"]
 const notes=new Map(numberSheet)
-const ranking=[["LINROC","Linroc"],["KOD_KOMOD","KOD-KOMOD"],["NUMI_RUMI","NUMI-RUMI"],["GIGROC","Gigroc"],["BLACKRAFT"],["KUB-343","KUB-343-sign"],["GERAFANERA"],["ARTROC","Artroc"],["POLKI_S-IGOLKI","POLKI-S-IGOLKI"],["RUCHKI_SHTUCHKI","RUCHKI-SHTUCHKI"],["GERASIMOV-STUDIO"],["GERASIMOV"],["GERASIMOV-MEBEL"],["REFIT"],["DEFIT"]]
+// First entry in each row is the selected wordmark for the compact sheet.
+const ranking=[
+ ["KOD-KOMOD","KOD_KOMOD"],
+ ["Linroc","LINROC"],
+ ["NUMI_RUMI","NUMI-RUMI"],
+ ["Artroc","ARTROC"],
+ ["Gigroc","GIGROC"],
+ ["GERAFANERA"],
+ ["GERASIMOV-STUDIO"],
+ ["GERASIMOV"],
+ ["GERASIMOV-MEBEL"]
+]
+const oldRank='LINROC~Linroc~KOD_KOMOD~KOD-KOMOD~NUMI_RUMI~NUMI-RUMI~GIGROC~Gigroc~BLACKRAFT~KUB-343~KUB-343-sign~GERAFANERA~ARTROC~Artroc~POLKI_S-IGOLKI~POLKI-S-IGOLKI~RUCHKI_SHTUCHKI~RUCHKI-SHTUCHKI~GERASIMOV-STUDIO~GERASIMOV~GERASIMOV-MEBEL~REFIT~DEFIT'
 const presets={
  digits:numberSheet.map(r=>r[0]),dots:dotSheet,
  trio:['linroc','Linroc','gigroc','Gigroc','artroc','Artroc'],
- rank:ranking.flat(),
- rhyme:[...ranking[1],...ranking[8],...ranking[9]],
- ruchki:ranking[9],nums:['KUB-343','KUB-343-sign'],
+ rank:ranking.flat(),nine:ranking.map(row=>row[0]),
+ rhyme:["KOD_KOMOD","KOD-KOMOD","POLKI_S-IGOLKI","POLKI-S-IGOLKI","RUCHKI_SHTUCHKI","RUCHKI-SHTUCHKI"],
+ ruchki:["RUCHKI_SHTUCHKI","RUCHKI-SHTUCHKI"],nums:['KUB-343','KUB-343-sign'],
  lin:'Linroc~linroc~linroc-modul~Linroc-fine~LINROC~LINROC-wide'.split('~'),numi:['NUMIRUMI','NUMI_RUMI','NUMI-RUMI']
 }
 const original='GERAFANERA~BLACKRAFT~LINROC~Linroc~GIGROC~Gigroc~ARTROC~Artroc~REFIT~DEFIT~CUBIX~KVIK~KREPKO~NUMIRUMI~GERASIMOV-MEBEL~GERASIMOV-STUDIO'
@@ -1267,7 +1284,7 @@ function modeOf(hash){
  if(hash==="#komod"||motionIndex(hash)>=0)return "komod"
  const key=hash.replace(/^#/,'')
  if(['LINROCK~GEEKROCK~ARTROCK','Linrock~Geekrock~Artrock','linroc~Linroc~gigrock~Gigrock~artroc~Artroc'].includes(key))return 'trio'
- if(!key || key===original || key.startsWith(original.slice(0,original.indexOf('~GERASIMOV-MEBEL'))+'~NUMI_RUMI~NUMI-RUMI~GERASIMOV-MEBEL~GERASIMOV-STUDIO~GERASIMOV~'))return 'rank'
+ if(!key || key===oldRank || key===original || key.startsWith(original.slice(0,original.indexOf('~GERASIMOV-MEBEL'))+'~NUMI_RUMI~NUMI-RUMI~GERASIMOV-MEBEL~GERASIMOV-STUDIO~GERASIMOV~'))return 'rank'
  return Object.keys(presets).find(k=>k===key||presets[k].join('~')===key)||''
 }
 let mode=modeOf(location.hash)
@@ -1297,20 +1314,30 @@ let single=motionIndex(location.hash),negative=mode==='dots'||mode==='polkam',pl
 function sheetMarkup(download=false){
  const list=single===-1?names:[names[single]],fill=negative?'#FFFFFF':'#000000',paper=negative?'#000000':'#FFFFFF',rule=negative?'#454143':'#E8E9EE'
  const logos=list.map(n=>word(n,fill)),large=list.length===1
- const ranked=mode==='rank'&&single===-1
+ const compact=mode==='nine'&&!large
+ const ranked=(mode==='rank'||compact)&&single===-1
  const plain=mode==='dots'&&!withSymbol
  const captions=mode==='digits'&&!large
  const rows=large?null:(mode==='rhyme'||mode==='trio')?[[0,1],[2,3],[4,5]]:mode==='ruchki'?[[0,1]]:null
- const groups=ranked?ranking.map((v,i)=>v.map((_,j)=>ranking.slice(0,i).flat().length+j)):rows
+ const groups=compact?list.map((_,i)=>[i]):ranked?ranking.map((v,i)=>v.map((_,j)=>ranking.slice(0,i).flat().length+j)):rows
  const one=narrow.matches&&!download
- const cols=groups?(one?1:2):((list.length<=3||one)?1:2)
+ const matrix=compact&&!one
+ const cols=matrix?3:groups?(one?1:2):((list.length<=3||one)?1:2)
  const baseWidth=Math.max(...logos.map(l=>l.width))-(plain?151:0)
- const cw=(groups?42:64)+Math.ceil(.7*baseWidth),rh=large?174:plain?90:captions?116:110
- const pad=ranked?64:0,W=cw*cols+pad,H=(groups&&!one?groups.length:Math.ceil(list.length/cols))*rh
+ const cw=matrix?636:(groups?42:64)+Math.ceil(.7*baseWidth),rh=matrix?249:large?174:plain?90:captions?116:110
+ const pad=ranked&&!matrix?64:0,W=cw*cols+pad,H=(groups&&!one&&!matrix?groups.length:Math.ceil(list.length/cols))*rh
  let grid=''
  const place=[]
  function line(y){if(y>0)grid+='<path d="M12 '+y+'h'+(W-24)+'" stroke="'+rule+'"/>'}
- if(groups){
+ if(matrix){
+  for(let c=1;c<cols;c++)grid+='<path d="M'+(cw*c)+' 12v'+(H-24)+'" stroke="'+rule+'" stroke-width="1.4"/>'
+  for(let r=1;r<H/rh;r++)line(r*rh)
+  logos.forEach((_,i)=>{
+   const x=cw*(i%cols),y=rh*Math.floor(i/cols)
+   place[i]=[x,y]
+   grid+='<text x="'+(x+30)+'" y="'+(y+44)+'" font-family="Arial,sans-serif" font-size="24" font-weight="600" fill="'+(i<3?(negative?'#B3FF91':'#0000F5'):(negative?'#CCC':'#73757E'))+'">'+String(i+1).padStart(2,'0')+'</text>'
+  })
+ }else if(groups){
    let pos=0
    groups.forEach((row,r)=>{
     const y=pos*rh
@@ -1324,11 +1351,13 @@ function sheetMarkup(download=false){
  const [x,y]=place[i]||[cw*(i%cols),rh*Math.floor(i/cols)],name=list[i]
  const hit=download?'':'<rect class="hit" x="1" y="1" width="'+(cw-2)+'" height="'+(rh-2)+'" fill="transparent"/>'
  const click=download?'':' class="brand" role="button" tabindex="0" aria-label="'+(large?'Свернуть ':'Увеличить ')+name+'" data-num="'+i+'"'
- const left=groups?16:32
+ const ratio=matrix?.94:.7
+ const typeRatio=matrix?Math.min(1,((cw-60)/ratio-151)/(o.width-151)):1
+ const left=matrix?30:groups?16:32
  const sym=name===specials['KUB-343-sign']?sevenSign(download?0:t,download):'<use href="#motion" xlink:href="#motion"/>'
- const letters=plain?'<g transform="translate(-151 0)">'+o.mark+'</g>':captions?'<g transform="translate(0 -16)">'+o.mark+'</g>':o.mark
+ const letters=typeRatio<1?'<g transform="translate(151 60) scale('+typeRatio+') translate(-151 -60)">'+o.mark+'</g>':plain?'<g transform="translate(-151 0)">'+o.mark+'</g>':captions?'<g transform="translate(0 -16)">'+o.mark+'</g>':o.mark
  const label=captions?'<text x="151" y="103" font-family="Arial,Helvetica,sans-serif" font-size="21.5" fill="'+(negative?'#ccc':'#494e5b')+'">'+notes.get(name)+'</text>':''
- grid+='<g transform="translate('+x+' '+y+')"'+click+'><title>'+name+'</title>'+hit+'<g transform="translate('+left+' '+((rh-84)/2)+') scale(.7)">'+(plain?'':sym)+letters+label+'</g></g>'
+ grid+='<g transform="translate('+x+' '+y+')"'+click+'><title>'+name+'</title>'+hit+'<g transform="translate('+left+' '+((rh-120*ratio)/2+(matrix?15:0))+') scale('+ratio+')">'+(plain?'':sym)+letters+label+'</g></g>'
  })
  const samples=download&&!plain?Array.from({length:145},(_,i)=>furniture(i/12)):[]
  const shapes=plain?'':furniture(download?0:t).map((o,j)=>{
@@ -1448,10 +1477,13 @@ const host=el('sheet')
  el('invert').setAttribute('aria-pressed',String(negative))
  for(const key of ['play','time','readout'])el(key).hidden=onlyWords
 
- host.classList.toggle('ranking',mode==='rank')
+ host.classList.toggle('ranking',mode==='rank'||mode==='nine'&&narrow.matches)
+ el('rankView').hidden=single>=0||!['rank','nine'].includes(mode)
+ el('rankView').href=mode==='nine'?'#rank':'#nine'
+ el('rankView').textContent=mode==='nine'?'Все начертания':narrow.matches?'По одному':'9 на листе'
  el('views').hidden=single>=0
- document.querySelectorAll('#views a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+(coding?'code':mode)?'page':'false'))
- document.querySelector('header span').textContent=mode==='dots'&&!withSymbol?'Словесный знак':single<0&&['digits','rank'].includes(mode)?(mode==='rank'?ranking.length:numberSheet.length)+' названий · Весь цикл':'Весь цикл'
+ document.querySelectorAll('#views a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+(coding?'code':mode==='nine'?'rank':mode)?'page':'false'))
+ document.querySelector('header span').textContent=mode==='dots'&&!withSymbol?'Словесный знак':single<0&&['digits','rank','nine'].includes(mode)?(mode==='digits'?numberSheet.length:ranking.length)+' названий · Весь цикл':'Весь цикл'
  kkSetup(host)
  const shelf=mode==='polkam'
  host.classList.toggle('shelf',shelf)
@@ -1519,7 +1551,7 @@ const kkFile=()=>coding?'KOD-KOMOD-'+(ccKeys[single]||'code')+'-'+devScript+'-'+
 el('save').onclick=()=>{
  if(mode==='polkam')return saveFile(shelfSheet(true),'Po-polkam')
  if(mode==='komod')return saveFile(kkSheet(true),kkFile()+'-loop')
- const name=single<0?'GERA-'+(mode||'sheet')+'-'+names.length:names[single].replace(' / ','-stack-').replaceAll(' ','-').replaceAll(':','-')
+ const name=single<0?'GERA-'+(mode||'sheet')+'-'+(mode==='rank'?ranking.length:names.length):names[single].replace(' / ','-stack-').replaceAll(' ','-').replaceAll(':','-')
  saveFile(sheetMarkup(true),name+(mode==='dots'&&!withSymbol?'':'-Cycle'))
 }
 el('kkStill').onclick=()=>saveFile(kkSheet(true,true),kkFile()+'-still')
