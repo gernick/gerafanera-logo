@@ -160,13 +160,13 @@ body.negative:has(#sheet.shelf){--bg:#000;background:#000}
 </select>
 <a hidden id="codeNav" href="#code">Код и кот</a><a hidden id="avaNav" href="#avatars">Аватарки</a>
 <a id="rankView" hidden href="#nine">9 на листе</a>
-<a hidden id="oldType" href="#lin"></a><select hidden id="cabCaption" aria-label="Подпись к названию"><option value="">Исходная подпись</option><option value="hall">+ Прихожие</option><option value="shelves">+ Стеллажи</option></select><select id="cabSpelling" aria-label="Написание Дефитс" hidden><option value="defitts">defitts</option><option value="defits">defits</option></select><button id="typeSwitch" hidden></button><button id="linCase" hidden>Заглавная L</button><button id="typePair" hidden></button>
+<a hidden id="oldType" href="#lin"></a><select hidden id="cabCaption" aria-label="Подпись к названию"><option value="">Исходная подпись</option><option value="hall">+ Прихожие</option><option value="bed">+ Спальни</option><option value="shelves">+ Стеллажи</option></select><select id="cabSpelling" aria-label="Написание Дефитс" hidden><option value="defitts">defitts</option><option value="defits">defits</option></select><button id="typeSwitch" hidden></button><button id="linCase" hidden>Заглавная L</button><button id="typePair" hidden></button>
 <button id="typePrev" hidden aria-label="Предыдущий вариант">←</button><button id="typeNext" hidden aria-label="Следующий вариант">→</button><button id="back" hidden>Весь лист</button>
 <button id="play">Пауза</button><button id="invert" aria-pressed="false">Негатив</button>
 <button id="full">Во весь экран</button><button id="save">Скачать SVG</button>
 </nav>
 <div id="views" role="group" aria-label="Листы">
-<a href="#rank">Рейтинг</a><a href="#wardrobes">Шкафы · 01 / 02</a><a href="#komod">Код Комод</a><a href="#code">Код и кот</a><a href="#avatars">Аватарки</a><a id="oldAv" href="#avatars-old" hidden>Прежние варианты</a><a href="#digits">Цифры</a><a href="#dots">С точкой</a><a href="#polkam">по.полкам</a><a href="#trio">Три имени</a><a href="#rhyme">Рифмы</a><a href="#linroc-cap">Linroc · 6</a><a href="#numi-ru">Numi Rumi</a><a href="#gerasimov">Герасимов</a><a href="#nums">Куб 343</a>
+<a href="#rank">Рейтинг</a><a href="#wardrobes-trio-hall">Шкафы · 6</a><a href="#komod">Код Комод</a><a href="#code">Код и кот</a><a href="#avatars">Аватарки</a><a id="oldAv" href="#avatars-old" hidden>Прежние варианты</a><a href="#digits">Цифры</a><a href="#dots">С точкой</a><a href="#polkam">по.полкам</a><a href="#trio">Три имени</a><a href="#rhyme">Рифмы</a><a href="#linroc-cap">Linroc · 6</a><a href="#numi-ru">Numi Rumi</a><a href="#gerasimov">Герасимов</a><a href="#nums">Куб 343</a>
 <button type="button" id="withSymbol" hidden aria-pressed="false">Добавить знак</button>
 </div>
 <div id="kkTools" hidden>
@@ -1391,14 +1391,16 @@ const cabinetNames=['ГЕРАСИМОВ','Gerasimov','ARTROC','GIGROC','defitts'
 const cabinetIds=['ru','gerasimov','artroc','gigroc','defitts']
 const cabinetFormats=['Подпись справа','Знак и подпись']
 let monoCab=false,oneT=location.hash.startsWith('#wardrobes-defits')
-const cabName=i=>i>=8&&oneT?'defits':cabinetNames[i>>1]
+let trioCab=false
+const cabName=i=>trioCab?['ГЕРАСИМОВ','Linroc','ARTROC'][i>>1]:i>=8&&oneT?'defits':cabinetNames[i>>1]
 const cabLabel=i=>'0'+(i%2+1)+' · '+cabName(i)
-const cabinetLabels=()=>Array.from({length:10},(_,i)=>cabLabel(i))
+const cabinetLabels=()=>Array.from({length:trioCab?6:10},(_,i)=>cabLabel(i))
 let cabCaption=''
 function wardrobeHash(i){
  return cabinetBaseHash(i)+(cabCaption?'-'+cabCaption:'')
 }
 function cabinetBaseHash(i){
+ if(trioCab)return '#wardrobes-trio'+(i>=0?'-'+(i+1):'')
  if(i<0)return oneT?'#wardrobes-defits':'#wardrobes'
  const id=i>=8&&oneT?'defits':cabinetIds[i>>1]
  return '#wardrobes-'+(i<2?'':id+'-')+(1+i%2)
@@ -1431,10 +1433,14 @@ function linkedName(ink,blue,short){
 }
 function cabinetArt(i,ink,blue){
  const second=i%2,id=i>>1
- const third=cabCaption==='hall'?'ПРИХОЖИЕ':cabCaption==='shelves'?'СТЕЛЛАЖИ':''
+ const third=cabCaption==='bed'?'СПАЛЬНИ':cabCaption==='hall'?'ПРИХОЖИЕ':cabCaption==='shelves'?'СТЕЛЛАЖИ':''
  const put=(g,x,y,w,h=w*47/(g.width-153))=>'<g transform="translate('+x+' '+y+') scale('+(w/(g.width-153))+' '+(h/47)+') translate(-151 -36.5)">'+g.mark+'</g>'
  const sub=(s,x,y,w,track=50,h)=>put(word(s,ink,track),x,y,w,h)
  const mark=()=>{
+   if(id===1&&trioCab){
+    const g=word('Linroc №01 · Срез',ink)
+    return {ratio:(g.width-151)/67,svg:'<g transform="scale('+(1/67)+') translate(-151 '+(-60+598*.067)+')">'+g.mark+'</g>'}
+   }
    if(id===1)return surname(ink)
    if(id===4)return linkedName(ink,blue,oneT)
    const g=word(cabName(i),ink,(second?34:12)+(id?16:0))
@@ -1444,24 +1450,24 @@ function cabinetArt(i,ink,blue){
  const title=(x,y,h)=>'<g transform="translate('+x+' '+y+') scale('+h+')">'+logo.svg+'</g>'
  if(!second){
   const originalH=377*47/(word('ГЕРАСИМОВ',ink,12).width-153)
-  const height=[originalH,54,51,51,oneT?69:65][id],width=height*logo.ratio
+  const height=[originalH,trioCab?71:54,51,51,oneT?69:65][id],width=height*logo.ratio
   const left=(377-width)/2
   const divider=435-left
   return title(37+left,97+(originalH-height)/2,height)
     +'<rect x="'+divider+'" y="91" width="2.3" height="55" fill="'+blue+'"/>'
-    +(third?sub('ШКАФЫ',divider+26,89,93,24,14.8)+sub('ГАРДЕРОБНЫЕ',divider+26,110,182,24,14.8)+put(word(third,blue,24),divider+26,131,third==='ПРИХОЖИЕ'?135:138,14.8):
+    +(third?sub('ШКАФЫ',divider+26,89,93,24,14.8)+sub('ГАРДЕРОБНЫЕ',divider+26,110,182,24,14.8)+put(word(third,blue,24),divider+26,131,third==='ПРИХОЖИЕ'?135:third==='СПАЛЬНИ'?117:138,14.8):
       sub('ШКАФЫ',divider+26,98,204*.512,24,16.4)+sub('ГАРДЕРОБНЫЕ',divider+26,123,204,24,16.4))
  }
- const height=id===0?479/logo.ratio:[0,67,65,67,oneT?87:81][id]
- const width=height*logo.ratio,size=[90,98,97,99,oneT?117:112][id]
+ const height=id===0?479/logo.ratio:[0,trioCab?91:67,65,67,oneT?87:81][id]
+ const width=height*logo.ratio,size=[90,trioCab?119:98,97,99,oneT?117:112][id]
  const gap=id===0?22:24,left=(700-size-gap-width)/2
  const gate='<path fill="'+blue+'" transform="translate('+left+' '+(119-size/2)+') scale('+(size/100)+')" d="M0 100V0H100V18H18V100ZM30 100V30H70V47H48V100ZM82 30H100V100H82Z"/>'
  const x=left+size+gap,y=id===0?78:119-(height+12+width/24)/2
  if(third){
-  const baseline=id===0?144:y+height+12,part=width/28.5
-  const item=(txt,at,w,col)=>put(word(txt,col,48),x+at*part,baseline,w*part,part*1.03)
+  const baseline=id===0?144:y+height+12,part=width/(third==='СПАЛЬНИ'?27.36:28.5)
+  const item=(txt,at,w,col)=>put(word(txt,col,48),x+at*part,baseline,w*part,part*(trioCab&&id===1?1.19:1.03))
   const dot=at=>'<circle cx="'+(x+at*part)+'" cy="'+(baseline+part*.51)+'" r="'+part*.12+'" fill="'+ink+'"/>'
-  return gate+title(x,y,height)+item('ШКАФЫ',0,5.95,ink)+dot(6.72)+item('ГАРДЕРОБНЫЕ',7.5,11.1,ink)+dot(19.39)+item(third,20.16,8.34,blue)
+  return gate+title(x,y,height)+item('ШКАФЫ',0,5.95,ink)+dot(6.72)+item('ГАРДЕРОБНЫЕ',7.5,11.1,ink)+dot(19.39)+item(third,20.16,third==='СПАЛЬНИ'?7.2:8.34,blue)
  }
  return gate+title(x,y,height)+sub('ШКАФЫ И ГАРДЕРОБНЫЕ НА ЗАКАЗ',x,id===0?143:y+height+12,width,id===4?28:id===1?49:69,id===4?15.5:undefined)
 }
@@ -1472,7 +1478,7 @@ function cabinetSheet(download=false){
  const W=w*cols,H=Math.ceil(count/cols)*h+head
  const ink=negative?'#fff':'#0b0b0d',paper=negative?'#000':'#fff',accent=monoCab?ink:negative?'#9eafff':'#0000f5'
  const rule=negative?'#353538':'#e2e3e8',muted=negative?'#bbbcc4':'#515365'
- const caption=focus?cabLabel(single):'Шкафы и гардеробные · 5 названий, 2 варианта'
+ const caption=focus?cabLabel(single):'Шкафы и гардеробные · '+(trioCab?'3 названия':'5 названий')+', 2 варианта'
  const open='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-label="'+caption+'"><title>'+caption+'</title>'
  const text=(str,x,y,color=muted,size=18)=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" font-family="Arial, sans-serif" font-size="'+size+'">'+str+'</text>'
  const line=(y)=>'<path d="M16 '+y+'H'+(W-16)+'" stroke="'+rule+'"/>'
@@ -1496,11 +1502,12 @@ function cabinetSheet(download=false){
 const linSet=StudioWord.studies.map(({name},i)=>'linroc №'+String(i+1).padStart(2,'0')+' · '+name)
 const gerLabels=[['ГЕРАСИМОВ','ГЕРАСИМОВ СТУДИО','ГЕРАСИМОВ МЕБЕЛЬ'],['GERASIMOV','GERASIMOV STUDIO','GERASIMOV MEBEL']]
 function typeRoute(hash){
- return hash.match(/^#(wardrobes)(?:-(gerasimov|artroc|gigroc|defitts|defits))?(?:-(10|[1-9]))?(?:-(hall|shelves))?$/)||hash.match(/^#(linroc-cap|linroc|numi-ru|gerasimov)(?:-([1-6])(-pair)?)?$/)
+ return hash.match(/^#(wardrobes)(?:-(trio|gerasimov|artroc|gigroc|defitts|defits))?(?:-(10|[1-9]))?(?:-(hall|shelves|bed))?$/)||hash.match(/^#(linroc-cap|linroc|numi-ru|gerasimov)(?:-([1-6])(-pair)?)?$/)
 }
 const typeIndex=hash=>{
  const m=typeRoute(hash)
  if(m&&m[1]==='wardrobes'){
+  if(m[2]==='trio')return m[3]&&Number(m[3])<=6?Number(m[3])-1:-1
   const id=m[2]==='defits'?'defitts':m[2]||'ru'
   return m[3]&&Number(m[3])<=2?2*cabinetIds.indexOf(id)+Number(m[3])-1:-1
  }
@@ -1532,6 +1539,7 @@ function modeOf(hash){
 let mode=modeOf(location.hash)
 function namesFromUrl(fragment){
  if(mode==='wardrobes'){
+  trioCab=typeRoute(fragment)?.[2]==='trio'
   cabCaption=typeRoute(fragment)?.[4]||''
   oneT=fragment.startsWith('#wardrobes-defits')
   return cabinetLabels()
@@ -1791,7 +1799,7 @@ const host=el('sheet')
  el('rankView').href=mode==='nine'?'#rank':'#nine'
  el('rankView').textContent=mode==='nine'?'Все начертания':narrow.matches?'По одному':'9 на листе'
  el('views').hidden=single>=0
- document.querySelectorAll('#views a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+(coding?'code':mode==='nine'?'rank':mode==='linroc'?'linroc-cap':mode)?'page':'false'))
+ document.querySelectorAll('#views a').forEach(a=>a.setAttribute('aria-current',(mode==='wardrobes'&&a.hash.startsWith('#wardrobes')||a.hash==='#'+(coding?'code':mode==='nine'?'rank':mode==='linroc'?'linroc-cap':mode))?'page':'false'))
  document.querySelector('header span').textContent=mode==='dots'&&!withSymbol?'Словесный знак':single<0&&['digits','rank','nine'].includes(mode)?(mode==='digits'?numberSheet.length:ranking.length)+' названий · Весь цикл':'Весь цикл'
  kkSetup(host)
  const shelf=mode==='polkam'
@@ -1808,7 +1816,7 @@ const host=el('sheet')
  const ref=el('oldType')
  const activeName=single>=0?names[single]||'':''
  host.classList.toggle('cabinetGrid',cab)
- const go=cab?['gerasimov','Шапки сайта']:ger?['wardrobes','Шкафы · 01 / 02']:lin&&single<0?['lin','Ранние версии']:mode==='numi-ru'&&single<0?['numi','Другие компоновки']:
+ const go=cab?(trioCab?['wardrobes','Другие названия']:['wardrobes-trio-hall','Три финалиста']):ger?['wardrobes','Шкафы · 01 / 02']:lin&&single<0?['lin','Ранние версии']:mode==='numi-ru'&&single<0?['numi','Другие компоновки']:
  mode==='lin'||!study&&/^linroc/i.test(activeName)?['linroc-cap','6 начертаний']:
  mode==='numi'||!study&&/^numi/i.test(activeName)?['numi-ru','НУМИ РУМИ']:
  !study&&/^gerasimov/i.test(activeName)?['gerasimov','Три шапки сайта']:null
@@ -1817,14 +1825,14 @@ const host=el('sheet')
  el('typePrev').hidden=el('typeNext').hidden=!study||single<0
  el('cabCaption').hidden=!cab
  el('cabCaption').value=cabCaption
- el('cabSpelling').hidden=!cab||single>=0&&single<8
+ el('cabSpelling').hidden=!cab||trioCab||single>=0&&single<8
  el('cabSpelling').value=oneT?'defits':'defitts'
  el('typeSwitch').hidden=!study
  el('linCase').hidden=!lin
  el('linCase').textContent=mode==='linroc'?'Заглавная L':'Строчная l'
  el('typePair').hidden=!lin||single<0
  if(study){
-  document.querySelector('header span').textContent=cab?(single<0?'Шкафы · 5 названий':activeName):ger?'Шапка сайта':single>=0?activeName:lin?names[0].split(' ')[0]+' · 6 начертаний':'NUMI RUMI · НУМИ РУМИ'
+  document.querySelector('header span').textContent=cab?(single<0?(trioCab?'Шкафы · 3 названия':'Шкафы · 5 названий'):activeName):ger?'Шапка сайта':single>=0?activeName:lin?names[0].split(' ')[0]+' · 6 начертаний':'NUMI RUMI · НУМИ РУМИ'
   el('typeSwitch').textContent=cab?(monoCab?'Синий акцент':'Монохром'):ger?(gerLatin?'Кириллица':'Латиница'):lettersOnly?'Со знаком':'Без знака'
   el('typePair').textContent=compareOriginal?'Только новый':'Сравнить с Linroc'
   el('save').textContent=onlyWords?'Скачать SVG':'SVG с анимацией'
@@ -1912,7 +1920,7 @@ function saveFile(art,name){
 }
 const kkFile=()=>coding?'KOD-KOMOD-'+(ccKeys[single]||'code')+'-'+devScript+'-'+kkPalette: 'KOD-KOMOD-'+(single<0?'all':String(single+1).padStart(2,'0'))+(single===0?'-'+variant:'')+(isContour()?'-'+profile+'-'+tile:'')+(paired?'-pair':['-blue','-night','-lime','-mono'][kkPalette])
 el('save').onclick=()=>{
- if(mode==='wardrobes')return saveFile(sheetMarkup(true),'Wardrobes-'+(single<0?'all-'+cabName(8):cabName(single)+'-0'+(single%2+1))+(cabCaption?'-'+cabCaption:'')+(monoCab?'-mono':'')+(negative?'-dark':''))
+ if(mode==='wardrobes')return saveFile(sheetMarkup(true),'Wardrobes-'+(single<0?(trioCab?'Gerasimov-Linroc-Artroc':'all-'+cabName(8)):cabName(single)+'-0'+(single%2+1))+(cabCaption?'-'+cabCaption:'')+(monoCab?'-mono':'')+(negative?'-dark':''))
  if(isStudy())return saveFile(sheetMarkup(true),mode+(single<0?'-all':'-'+(single+1))+(compareOriginal?'-pair':'')+(gerLatin?'-latin':lettersOnly?'-type':mode==='gerasimov'?'-ru':'-cycle'))
  if(mode==='polkam')return saveFile(shelfSheet(true),'Po-polkam')
  if(mode==='komod')return saveFile(kkSheet(true),kkFile()+'-loop')
