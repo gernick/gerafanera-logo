@@ -101,15 +101,48 @@ body.negative:has(#sheet.shelf){--bg:#000;background:#000}
  #kkVariant:has(option[value="solid"]:checked), #kkVariant:has(option[value="classic"]:checked){grid-column:1/3}
  #kkFocus[hidden]~#kkType{grid-column:auto}
 }
+#kkForm{border:1px solid var(--edge);background:var(--bg);color:var(--fg);font:14px Arial,sans-serif;padding:9px;border-radius:7px;min-height:38px}
+#avaInfo{margin:16px 5px 19px;text-align:center;color:var(--muted);font:14px/1.5 Arial,sans-serif}
+#sheet.avatars{grid-template-columns:1fr 1fr;max-width:1230px;width:100%;margin:auto;gap:0;align-items:stretch}
+.ava{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,3vh,34px);padding:20px 0}
+.ava+.ava{border-left:1px solid var(--edge)}
+.avaBig{width:clamp(170px,min(34vw,43svh),460px)}
+#sheet.avatars .avaBig svg{width:100%;height:auto;max-height:none}
+.avaSizes,.avaSave{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap}
+.avaSizes figure{margin:0;text-align:center;display:grid;grid-template-rows:64px auto;place-items:center;gap:7px}
+#sheet.avatars .avaSizes svg{width:revert;height:revert;max-height:none}
+.avaSizes figcaption{font-size:12px;color:var(--muted)}
+.avaSave{gap:7px}
+.avaSave button{font-size:13px;padding:9px 12px}
+.avaSave button:first-child{background:var(--fg);color:var(--bg)}
+.avaSave button:hover{background:#0000F5;color:#fff;border-color:#0000F5}
+@media(max-width:960px){#kkPen{max-width:132px}#kkForm,#avaNav{font-size:13px;padding:6px}}
+@media(max-width:815px){
+ #sheet.avatars{display:flex;flex-direction:column;justify-content:center}
+ .ava{display:grid;grid-template-columns:auto auto;gap:14px 24px}
+ .avaBig{width:clamp(126px,38vw,210px)}
+ .ava+.ava{border:0;border-top:1px solid var(--edge)}
+ .avaSave{grid-column:1/-1}.avaSave button{padding:7px;font-size:12px}
+ .avaSizes{gap:10px}
+}
+@media(max-width:560px){#kkForm,#avaNav{min-height:31px}#kkForm{max-width:107px}nav a,nav button{font-size:12px;padding:7px 6px;min-height:31px}#play{min-width:64px}#avaInfo{font-size:12px}#kkPen{max-width:100%}}
+@media(max-width:376px){.ava{gap:12px}.avaSizes figure:nth-child(2){display:none}}
+
 </style></head>
 <body><main>
 <nav aria-label="Просмотр"><header><a href="../" title="Конструктор логотипа">GERA</a><span>Весь цикл</span></header>
+<select hidden id="kkForm" aria-label="Форма знака">
+ <option value="square">Квадрат</option>
+ <option value="round">Круг</option>
+ <option value="shapes">Обе формы</option>
+</select>
+<a hidden id="avaNav" href="#avatars">Аватарки</a>
 <button id="back" hidden>Весь лист</button>
 <button id="play">Пауза</button><button id="invert" aria-pressed="false">Негатив</button>
 <button id="full">Во весь экран</button><button id="save">Скачать SVG</button>
 </nav>
 <div id="views" role="group" aria-label="Листы">
-<a href="#rank">Рейтинг</a><a href="#komod">Код Комод</a><a href="#digits">Цифры</a><a href="#dots">С точкой</a><a href="#polkam">по.полкам</a><a href="#trio">Три имени</a><a href="#rhyme">Рифмы</a><a href="#lin">Linroc</a><a href="#numi">Numi Rumi</a><a href="#nums">Куб 343</a>
+<a href="#rank">Рейтинг</a><a href="#komod">Код Комод</a><a href="#avatars">Аватарки</a><a href="#digits">Цифры</a><a href="#dots">С точкой</a><a href="#polkam">по.полкам</a><a href="#trio">Три имени</a><a href="#rhyme">Рифмы</a><a href="#lin">Linroc</a><a href="#numi">Numi Rumi</a><a href="#nums">Куб 343</a>
 <button type="button" id="withSymbol" hidden aria-pressed="false">Добавить знак</button>
 </div>
 <div id="kkTools" hidden>
@@ -122,9 +155,12 @@ body.negative:has(#sheet.shelf){--bg:#000;background:#000}
   <option value="classic">Исходная</option>
  </select>
  <select id="kkPen" aria-label="Линии знака" hidden>
-  <option value="sharp">Три толщины</option>
+  <option value="fine">Тонкий контур</option>
+  <option value="mini">Тонкий · 32–48 px</option>
+  <option value="solo">Без кота</option>
+  <option value="sharp">Прямые ручки</option>
   <option value="even">Одна толщина</option>
-  <option value="compact">Знак 32–48 px</option>
+  <option value="compact">Плотный · 32–48 px</option>
   <option value="soft">Скругления</option>
   <option value="compare">До и после</option>
  </select>
@@ -145,6 +181,7 @@ body.negative:has(#sheet.shelf){--bg:#000;background:#000}
  <button id="kkStill" title="Сохранить текущий кадр в SVG">SVG кадра</button>
 </div>
 <div id="sheet"></div>
+<div hidden id="avaInfo" role="status">Для соцсетей выбирай «PNG для профиля». Синий фон заполняет весь квадрат, а название остаётся внутри круга при обрезке. «Круг PNG» сохраняет прозрачные углы.</div>
 <footer><span id="hint">Нажми на логотип, чтобы увеличить</span>
 <input id="time" type="range" min="0" max="12000" step="10" value="0" aria-label="Момент анимации">
 <output id="readout">0,0 / 12 с</output></footer>
@@ -515,24 +552,27 @@ function frame(id,time,pal=0,classic=false,profile='sharp'){
  rect(0,0,120,120,b)
  if(id===0 && typeof classic==='string'){
   const spin=classic==='spin', flat=classic==='flat'
+  const solo=profile==='solo', mini=profile==='mini'
+  const fine=profile==='fine'||mini||solo
+  const handleWeight=mini?2.5:1.55
   const tv=win(t,1.15,1.84,2.23,2.98)
   const tall=win(t,2.23,2.98,4.58,5.29)
   const bay=win(t,1.25,1.87,4.62,5.25)
-  const open=1-win(t,.87,1.13,5.27,5.61)
+  const open=solo?0:1-win(t,.87,1.13,5.27,5.61)
   const duck=win(t,.64,1.03,5.49,5.97)
   const look=win(t,.02,.265,.565,.87),blink=win(t,.394,.467,.506,.579)
   const up=win(t,0,.255,.32,.64)
   const angle=flat?0:spin?TWOPI*E(t,2.96,4.6):.355*win(t,2.81,3.58,3.84,4.64)
   const pitch=flat?0:.183*win(t,2.82,3.38,4.09,4.69)
   const cs=Math.cos(angle),sn=Math.sin(angle),si=Math.sin(pitch),co=Math.cos(pitch)
-  const W=68+29*tv-14*tall,H=53-21*tv+27*tall,D=28
+  const W=68+29*tv-14*tall+(solo?13*win(t,0,.57,.71,1.3):0),H=53-21*tv+27*tall,D=28
   const foot=6+tv-2*tall
   const x=W/2, y=H/2, z=D/2
   const center=58+11*open
   // Stroke hierarchy in the 120-unit master. Compensate the local cat transform.
   const sharp=profile!=='soft',even=profile==='even', small=profile==='compact'
-  const v=small?4.1:sharp?(even?2.65:3):2.65
-  const fur=small?3.45:even?v:2.25, seam=small?3:even?v:1.875
+  const v=mini?3.7:fine?2.55:small?4.1:sharp?(even?2.65:3):2.65
+  const fur=mini?3.1:fine?2.08:small?3.45:even?v:2.25, seam=mini?2.75:fine?1.72:small?3:even?v:1.875
   const pen=(d,fill='none',sw=v,hard=sharp)=>path(d,fill,{stroke:w,'stroke-width':sw,
    'stroke-linejoin':hard?'miter':'round','stroke-linecap':hard?'butt':'round',
    ...(hard?{'stroke-miterlimit':2}:{})})
@@ -541,13 +581,15 @@ function frame(id,time,pal=0,classic=false,profile='sharp'){
   const face=pts=>pen(roundPath(pts),b)
   const top=center-y
   // Cat, masked below by the top drawer. The paws drop a few frames apart.
+  if(!solo){
   fade(1-win(t,.915,1,5.47,5.57))
   T(60+2.1*look,top-10-3.6*up+32*duck)
   rot(-7.8*look);scale(1.13)
   pen('M-17 9V-15.8Q-17 -18.4 -15 -17.1L-6 -11Q0 -12.4 6 -11L15 -17.1Q17 -18.4 17 -15.8V9Q17 15 10 15H-10Q-17 15 -17 9Z',b,sharp?fur/1.13:2.4,false)
-  eyes(0,-.5,small?1.07:.92,w,blink,1.2*look)
+  eyes(0,-.5,(small||mini)?1.07:.92,w,blink,1.2*look)
   path('M-1.95 3.4H1.95Q2.42 3.4 2.1 4L.52 5.86Q0 6.35 -.52 5.86L-2.1 4Q-2.42 3.4 -1.95 3.4Z',w)
   end();end();end();end()
+  }
   for(const side of [-1,1])for(const depth of [-1,1]){
    const X=side*(x-6),Z=depth*(z-3)
    line(P(X,y-1,Z),P(X,y+foot,Z),sharp?v:v+.25)
@@ -613,7 +655,22 @@ function frame(id,time,pal=0,classic=false,profile='sharp'){
   }
   const notch=1-E(bay,0,.48)
   fade(sharp?E(notch,0,.18):notch)
-  if(sharp){
+  if(fine){
+   // A circular segment. The straight lip ends on the arc, with tapered
+   // shoulders so the thin stroke and the outer contour meet cleanly.
+   const r=mini?6.4:6, depth=(mini?4.5:4.1)*notch
+   const k=4*depth/(3*(Math.hypot(r,depth)+r)), xh=k*r
+   rect(60-r,top-v/2-.3,2*r,v+.6,b)
+   const a1=60-r, a2=60+r, y0=top+depth
+   const h=depth>0?(r*r-depth*depth)/(2*depth):r*1000
+   const dx=k*h
+   pen('M'+fmt([a1,top])+'C'+fmt([a1+dx,top+xh,60-k*(h+depth),y0,60,y0])+
+       'S'+fmt([a2-dx,top+xh,a2,top]),b,handleWeight)
+   for(const sign of [-1,1]){
+    const start=60+sign*r
+    path(roundPath([[start+sign*.5,top-v/2],[start-sign*.38,top-handleWeight/2],[start-sign*.38,top+handleWeight/2],[start+sign*.5,top+v/2]]),w)
+   }
+  }else if(sharp){
    // The pull sits flush in the lip of the drawer and repeats the tile's right angles.
    const depth=lin(v/2-seam/2,3.5,notch)
    rect(54,top-v/2-.5,12,v+1,b)
@@ -625,7 +682,13 @@ function frame(id,time,pal=0,classic=false,profile='sharp'){
   end()
   const handle=sharp?E(tall,.94,1):E(tall,.8,1)
   fade(handle*E(cs,0,.27))
-  if(sharp){
+  if(fine){
+   // The projected ring shares the projection of the furniture.
+   const r=mini?4.4:3.65, centerPoint=P(0,0,z)
+   T(...centerPoint)
+   push('ellipse',{cx:0,cy:0,rx:r*Math.abs(cs),ry:r*co,fill:b,stroke:w,'stroke-width':handleWeight})
+   end()
+  }else if(sharp){
    // Project a square pull onto the moving front instead of an ellipse.
    const r=small?4:3.5
    pen(roundPath([P(-r,-r,z),P(r,-r,z),P(r,r,z),P(-r,r,z)]),b,seam)
@@ -634,7 +697,7 @@ function frame(id,time,pal=0,classic=false,profile='sharp'){
    push('ellipse',{cx:C[0],cy:C[1],rx:4.15*Math.abs(cs),ry:4.15,fill:b,stroke:w,'stroke-width':v-.15})
   }
   end();end()
-  for(const side of [-1,1]){
+  if(!solo)for(const side of [-1,1]){
    const paw=1-win(t,.79+side*.044,.97+side*.044,5.56+side*.05,5.89+side*.05)
    T(60+side*(sharp?15.35:14.1),top-.12-side*.45*up);scale(paw)
    push('rect',{x:-4.13,y:-4.7,width:8.26,height:9.25,rx:4.13,fill:b,stroke:w,'stroke-width':sharp?fur:2.4})
@@ -984,27 +1047,31 @@ return {frame,art,bind,draw,names,modes,palettes}
 })()
 
 let kkScenes=[],kkPalette=0,kkLabel='auto'
-const readLook=hash=>hash.match(/^#komod-1(?:-(line|flat|spin|classic|solid))?(?:-(soft|even|sharp|compact|compare))?(?:-(pair|lime|night|mono))?$/)
+const readLook=hash=>hash.match(/^#komod-1(?:-(line|flat|spin|classic|solid))?(?:-(soft|even|sharp|compact|compare|fine|mini|solo))?(?:-(round|shapes))?(?:-(pair|lime|night|mono))?$/)
 const motionIndex=hash=>readLook(hash)?0:/^#komod-(10|[1-9])$/.test(hash)?Number(hash.slice(7))-1:-1
-let variant='solid',paired=false,profile='sharp'
+let variant='solid',paired=false,profile='fine',tile='square'
+const compareTiles=()=>isContour()&&tile==='shapes'
 const isContour=()=>single===0&&['line','spin','flat'].includes(variant)
 const comparePens=()=>isContour()&&profile==='compare'&&!paired
-const penFor=i=>comparePens()?(i===0?'soft':'sharp'):profile
+const penFor=i=>comparePens()?(i===0?'sharp':'fine'):profile
 function loadLook(hash){
  const look=readLook(hash)
  variant=look?.[1]||'solid'
- paired=look?.[3]==='pair'
- profile=look?.[2]||'sharp'
- if(profile==='compare'&&paired)profile='sharp'
- if(look)kkPalette=({night:1,lime:2,mono:3})[look[3]]||0
+ paired=look?.[4]==='pair'
+ profile=look?.[2]||'fine'
+ tile=look?.[3]||'square'
+ if(look)kkPalette=({night:1,lime:2,mono:3})[look[4]]||0
+ if(tile==='shapes')paired=false
+ if(profile==='compare'&&(paired||tile==='shapes'))profile='fine'
 }
 loadLook(location.hash)
 function setLook(){
  if(mode==='komod'&&single===0){
   const sub=variant==='solid'?'':'-'+variant
-  const pen=isContour()&&profile!=='sharp'?'-'+profile:''
+  const pen=isContour()?'-'+profile:''
+  const shape=isContour()&&tile!=='square'?'-'+tile:''
   const hue=paired?'-pair':['','-night','-lime','-mono'][kkPalette]
-  history.replaceState(null,'','#komod-1'+sub+pen+hue)
+  history.replaceState(null,'','#komod-1'+sub+pen+shape+hue)
  }
  show()
 }
@@ -1022,7 +1089,8 @@ function shelfSheet(save=false,still=false){
 function kkSheet(save=false,still=false){
  const large=single>=0
  const compare=comparePens()
- const dual=single===0&&(paired||compare)
+ const shapes=compareTiles()
+ const dual=single===0&&(paired||compare||shapes)
  const chosen=dual?[0,0]:large?[single]:KK.names.map((n,i)=>i)
  const bg=negative?'#000':'#FFF',fg=negative?'#FFF':'#000',line=negative?'#333':'#E1E1E6'
  const simple=kkLabel==='icon'
@@ -1032,24 +1100,27 @@ function kkSheet(save=false,still=false){
  const rh=large?120:simple?184:122
  const W=cw*cols,H=Math.ceil(marks.length/cols)*rh
  let out='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-label="Код Комод"><title>КОД КОМОД · '+(large?KK.names[single]:'10 вариантов')+'</title>'
+ if(isContour()&&tile!=='square')out+='<defs><clipPath id="kkDisc"><circle cx="60" cy="60" r="60"/></clipPath></defs>'
  if(!save||!large||dual)out+='<rect width="100%" height="100%" fill="'+bg+'"/>'
  for(let j=1;j<H/rh;j++)out+='<path d="M10 '+(rh*j)+'h'+(W-20)+'" stroke="'+line+'"/>'
  chosen.forEach((id,i)=>{
   const x=cw*(i%cols),y=rh*Math.floor(i/cols)
   const logo=marks[i],number=String(id+1).padStart(2,'0')
-  const label=compare?(i?'Три толщины':'Скругления'):number+' · '+KK.names[id]
-  const action=compare?(i?'Открыть новые грани':'Открыть прежний контур'):dual?(i===0?'Открыть синий':'Открыть лайм'):(large?'Свернуть ':'Увеличить ')+label
+  const label=shapes?(i?'Круг':'Квадрат'):compare?(i?'Тонкий контур':'Прямые ручки'):number+' · '+KK.names[id]
+  const action=shapes?(i?'Открыть круг':'Открыть квадрат'):compare?(i?'Открыть новые грани':'Открыть прежний контур'):dual?(i===0?'Открыть синий':'Открыть лайм'):(large?'Свернуть ':'Увеличить ')+label
   const click=save?'':' class="brand" role="button" tabindex="0" aria-label="'+action+'"'
   const hit=save?'':'<rect x="1" y="1" width="'+(cw-2)+'" height="'+(rh-2)+'" class="hit" fill="transparent"/>'
   const ink=paired&&dual?i*2:kkPalette
   const drawing=penFor(i)
+  const clip=isContour()&&(tile==='round'||(shapes&&i===1))?' clip-path="url(#kkDisc)"':''
+
   const markup=KK.art(id,save&&!still?0:t,ink,save&&!still,inkStyle(),drawing)
   const iconScale=simple?1:.74
   const sx=simple?(cw-120)/2:21
   const sy=simple?(large?0:16):(rh-120*iconScale)/2
   const stack=kkLabel==='КОД / КОМОД'||kkLabel==='auto'&&KK.modes[id]==='КОД / КОМОД'
   const lettering=large||simple?logo.mark:'<g transform="'+(stack?'translate(151 43) scale(.81) translate(-151 -60)':'translate(0 -16)')+'">'+logo.mark+'</g>'
-  out+='<g transform="translate('+x+' '+y+')"'+click+'><title>'+label+'</title>'+hit+'<g transform="translate('+sx+' '+sy+') scale('+iconScale+')"><g data-kk="'+id+'" data-ink="'+ink+'" data-profile="'+drawing+'">'+markup+'</g>'+lettering+'</g>'
+  out+='<g transform="translate('+x+' '+y+')"'+click+'><title>'+label+'</title>'+hit+'<g transform="translate('+sx+' '+sy+') scale('+iconScale+')"><g'+clip+' data-kk="'+id+'" data-ink="'+ink+'" data-profile="'+drawing+'">'+markup+'</g>'+lettering+'</g>'
   if(!large)out+='<text x="'+(simple?cw/2:sx+151*iconScale)+'" y="'+(simple?161:98)+'" fill="'+(negative?'#bbb':'#515460')+'" font-family="Arial,Helvetica,sans-serif" text-anchor="'+(simple?'middle':'start')+'" font-size="'+(simple?13.8:15.2)+'">'+label+'</text>'
   out+='</g>'
  })
@@ -1065,6 +1136,9 @@ function kkSetup(host){
  const active=mode==='komod'
  host.classList.toggle('lab',active)
  el('kkTools').hidden=!active
+ el('avaNav').hidden=!active
+ el('kkForm').hidden=!isContour()
+ el('kkForm').value=tile
  el('kkFocus').hidden=single<0
  el('save').textContent=active?'SVG с анимацией':'Скачать SVG'
  if(active){
@@ -1083,7 +1157,7 @@ function kkSetup(host){
  setTimer()
 }
 function changeLook(i){
- paired=false;variant='solid';profile='sharp'
+ paired=false;variant='solid';profile='fine';tile='square'
  if(i===0){t=0;prior=performance.now()}
  single=i
  history.replaceState(null,'',i<0?'#komod':'#komod-'+(i+1))
@@ -1105,6 +1179,7 @@ const presets={
 }
 const original='GERAFANERA~BLACKRAFT~LINROC~Linroc~GIGROC~Gigroc~ARTROC~Artroc~REFIT~DEFIT~CUBIX~KVIK~KREPKO~NUMIRUMI~GERASIMOV-MEBEL~GERASIMOV-STUDIO'
 function modeOf(hash){
+ if(hash==='#avatars')return 'avatars'
  if(hash==='#polkam')return 'polkam'
  if(hash==="#komod"||motionIndex(hash)>=0)return "komod"
  const key=hash.replace(/^#/,'')
@@ -1114,6 +1189,7 @@ function modeOf(hash){
 }
 let mode=modeOf(location.hash)
 function namesFromUrl(fragment){
+ if(mode==='avatars')return ['КОТ КОМОД','КОД КОМОД']
  if(mode==="polkam")return ["по.полкам"]
  if(mode==="komod")return KK.names
  const source=presets[mode]||fragment.replace(/^#/,'').split('~').slice(0,32)
@@ -1179,9 +1255,64 @@ function sheetMarkup(download=false){
  const group=plain?'':'<defs><g id="motion"><rect width="120" height="120" fill="#0000F5"/><g transform="translate(60 60) scale(.925)">'+shapes+'</g></g></defs>'
  return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-label="Логотипы в движении"><title>'+list.join(' · ')+'</title>'+group+'<rect width="'+W+'" height="'+H+'" fill="'+paper+'"/>'+grid+'</svg>'
 }
+// Two optically centred, all-vector signatures. The square PNG carries
+// background beyond the circular crop used by social profiles.
+function avatarSvg(first='КОТ',bleed=false,size=1080){
+ const paths=(s,cap,y,tracking,grow)=>{
+  let dx=0
+  const letters=[...s].map((ch,i)=>{
+   const [width,d]=StudioWord.alpha[ch]
+   const tr='<path transform="translate('+dx+' 0)" d="'+d+'"/>'
+   dx+=width+(i===s.length-1?0:tracking)+({'КО':-54,'ОТ':-34,'ОД':-4}[s.slice(i,i+2)]||0)
+   return tr
+  })
+  const k=cap/1000
+  const left=540-dx*k*.5+(s==='КОТ'?5:s==='КОД'?3:6)
+  return '<g transform="translate('+left.toFixed(3)+' '+y+') scale('+k+')" fill-rule="evenodd" stroke-linejoin="miter" stroke-width="'+grow+'">'+letters.join('')+'</g>'
+ }
+ const isT=first==='КОТ'
+ const main=paths(first,isT?225:213,isT?326:316,97,19)
+ const bottom=paths('КОМОД',150,isT?607:608,86,28)
+ return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+first+' КОМОД" width="'+size+'" height="'+size+'" viewBox="0 0 1080 1080">'+(bleed?'<rect width="1080" height="1080" fill="#0000F5"/>':'<circle cx="540" cy="540" r="540" fill="#0000F5"/>')+'<g fill="#fff" stroke="#fff">'+main+bottom+'</g></svg>'
+}
+function avatarPanel(){
+ return ['КОТ','КОД'].map(first=>
+ '<article class="ava" data-word="'+first+'"><div class="avaBig">'+avatarSvg(first)+'</div>'+
+ '<div class="avaSizes">'+[64,40,32].map(s=>'<figure>'+avatarSvg(first,false,s)+'<figcaption>'+s+' px</figcaption></figure>').join('')+'</div>'+
+ '<div class="avaSave"><button data-ava="feed" title="Квадратный PNG 1080 × 1080 с запасом под обрезку профиля">PNG для профиля</button>'+
+ '<button data-ava="circle" title="Круг на прозрачном фоне, 1080 × 1080">Круг PNG</button><button data-ava="svg" title="Круглый векторный знак">SVG</button></div></article>').join('')
+}
+async function avatarFile(btn){
+ const first=btn.closest('[data-word]').dataset.word
+ const kind=btn.dataset.ava,name=(first==='КОТ'?'KOT':'KOD')+'-KOMOD-'+(kind==='feed'?'profile':'circle')
+ const src=avatarSvg(first,kind==='feed')
+ if(kind==='svg')return saveFile(src,name)
+ const url=URL.createObjectURL(new Blob([src],{type:'image/svg+xml;charset=utf-8'}))
+ btn.disabled=true
+ try{
+  const img=new Image()
+  img.src=url
+  await img.decode()
+  const c=document.createElement('canvas')
+  c.width=c.height=1080
+  c.getContext('2d').drawImage(img,0,0,1080,1080)
+  const link=document.createElement('a')
+  link.href=c.toDataURL('image/png')
+  link.download=name+'-1080.png'
+  document.body.append(link);link.click();link.remove()
+ }catch{
+  el('avaInfo').textContent='Не удалось подготовить PNG. Скачай SVG или попробуй другой браузер.'
+ }finally{URL.revokeObjectURL(url);btn.disabled=false}
+}
+
 function show(){
 const host=el('sheet')
- const onlyWords=mode==='dots'&&!withSymbol
+ const ava=mode==='avatars'
+ const onlyWords=ava||(mode==='dots'&&!withSymbol)
+ host.classList.toggle('avatars',ava)
+ document.querySelector('footer').hidden=ava
+ el('avaInfo').hidden=!ava
+ el('save').hidden=ava
  el('withSymbol').hidden=mode!=='dots'
  el('withSymbol').textContent=withSymbol?'Без знака':'Добавить знак'
  el('withSymbol').setAttribute('aria-pressed',String(withSymbol))
@@ -1197,24 +1328,27 @@ const host=el('sheet')
  kkSetup(host)
  const shelf=mode==='polkam'
  host.classList.toggle('shelf',shelf)
- host.classList.toggle('pair',mode==='komod'&&single===0&&(paired||comparePens()))
+ host.classList.toggle('pair',mode==='komod'&&single===0&&(paired||comparePens()||compareTiles()))
  if(shelf){
   el('save').textContent='SVG с анимацией'
   document.querySelector('header span').textContent='по.полкам'
  }
- host.innerHTML=shelf?shelfSheet():mode==='komod'?kkSheet():sheetMarkup()
+ if(ava)document.querySelector('header span').textContent='Аватарки · 1080 × 1080'
+ host.innerHTML=ava?avatarPanel():shelf?shelfSheet():mode==='komod'?kkSheet():sheetMarkup()
+ if(ava)host.querySelectorAll('[data-ava]').forEach(b=>b.onclick=()=>avatarFile(b))
  kkScenes=mode==='komod'||shelf?KK.bind(host):[]
  host.classList.toggle('single',single>=0)
  parts=Array.from(host.querySelectorAll('#motion path'))
  panelNodes=Array.from(host.querySelectorAll('[data-panel]'))
  el('back').hidden=single<0
  el('hint').textContent=single<0?'Нажми на логотип, чтобы увеличить':'Нажми на логотип, чтобы вернуться'
- el('hint').classList.toggle('split',comparePens())
+ el('hint').classList.toggle('split',comparePens()||compareTiles())
+ if(compareTiles())el('hint').textContent=kkLabel==='icon'?'Слева — квадрат, справа — круг':'Сверху — квадрат, снизу — круг'
  if(comparePens())el('hint').textContent=kkLabel==='icon'?'Слева — до, справа — после':'Сверху — до, снизу — после'
  if(shelf)el('hint').textContent='Точка становится полкой'
  if(mode==='komod'&&single===0&&paired)el('hint').textContent='Нажми на цвет, чтобы открыть его отдельно'
  host.querySelectorAll('g.brand').forEach((g,i)=>{
-   function zoom(){if(comparePens()){profile=penFor(i);return setLook()}if(mode==='komod'&&single===0&&paired){kkPalette=i*2;paired=false;return setLook()}if(single<0){previousY=window.scrollY;if(mode==='komod')return changeLook(i);single=i;show();window.scrollTo(0,0)}else leaveZoom()}
+   function zoom(){if(compareTiles()){tile=i?'round':'square';return setLook()}if(comparePens()){profile=penFor(i);return setLook()}if(mode==='komod'&&single===0&&paired){kkPalette=i*2;paired=false;return setLook()}if(single<0){previousY=window.scrollY;if(mode==='komod')return changeLook(i);single=i;show();window.scrollTo(0,0)}else leaveZoom()}
    g.onclick=zoom
    g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom()}}
  })
@@ -1253,7 +1387,7 @@ function saveFile(art,name){
  link.href=URL.createObjectURL(blob);link.download=name+'.svg'
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
-const kkFile=()=> 'KOD-KOMOD-'+(single<0?'all':String(single+1).padStart(2,'0'))+(single===0?'-'+variant:'')+(isContour()?'-'+profile:'')+(paired?'-pair':['-blue','-night','-lime','-mono'][kkPalette])
+const kkFile=()=> 'KOD-KOMOD-'+(single<0?'all':String(single+1).padStart(2,'0'))+(single===0?'-'+variant:'')+(isContour()?'-'+profile+'-'+tile:'')+(paired?'-pair':['-blue','-night','-lime','-mono'][kkPalette])
 el('save').onclick=()=>{
  if(mode==='polkam')return saveFile(shelfSheet(true),'Po-polkam')
  if(mode==='komod')return saveFile(kkSheet(true),kkFile()+'-loop')
@@ -1265,9 +1399,10 @@ el('kkType').onchange=e=>{kkLabel=e.target.value;show()}
 el('kkPrev').onclick=()=>changeLook((single+9)%10)
 el('kkNext').onclick=()=>changeLook((single+1)%10)
 document.querySelectorAll('[data-palette]').forEach(b=>b.onclick=()=>{kkPalette=+b.dataset.palette;paired=false;setLook()})
-el('kkVariant').onchange=e=>{variant=e.target.value;if(!isContour())profile='sharp';setLook()}
-el('kkPen').onchange=e=>{profile=e.target.value;if(profile==='compare')paired=false;setLook()}
-el('kkPair').onclick=()=>{paired=!paired;if(paired&&profile==='compare')profile='sharp';setLook()}
+el('kkForm').onchange=e=>{tile=e.target.value;if(tile==='shapes'){paired=false;if(profile==='compare')profile='fine'}setLook()}
+el('kkVariant').onchange=e=>{variant=e.target.value;if(!isContour()){profile='fine';tile='square'}setLook()}
+el('kkPen').onchange=e=>{profile=e.target.value;if(profile==='compare'){paired=false;if(tile==='shapes')tile='square'}setLook()}
+el('kkPair').onclick=()=>{paired=!paired;if(paired&&profile==='compare')profile='fine';if(paired&&tile==='shapes')tile='square';setLook()}
 window.onhashchange=()=>{
  const prev=mode;mode=modeOf(location.hash);loadLook(location.hash)
  if(['polkam','dots'].includes(mode)||['polkam','dots'].includes(prev))negative=['polkam','dots'].includes(mode)
