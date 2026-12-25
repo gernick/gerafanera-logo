@@ -47,6 +47,25 @@ body.negative{background:#000;--bg:#000;--edge:#313131;--muted:#b9b9b9}
 #sheet.words:not(.single) svg{max-height:calc(100svh - 202px)}
 @media (max-width:900px){#views{gap:2px}#views a,#withSymbol{font-size:13px;padding:6px 9px}#withSymbol{margin-left:0}}
 @media (max-width:690px){#views{padding:4px 0}#views a,#withSymbol{min-height:30px}#sheet.words:not(.single) svg{max-height:none}#sheet.single svg{max-height:calc(100svh - 198px)}}
+#kkTools,#kkFocus,.colors{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#kkTools{padding:9px 3px;border-bottom:1px solid var(--edge)}
+#kkFocus{gap:12px;margin-right:auto}
+#kkName{font-size:15px;min-width:125px;text-align:center}
+#kkTools button,#kkType{min-height:32px;border-radius:6px;padding:7px 10px;font:14px Arial,sans-serif}
+#kkType{border:1px solid var(--edge);background:var(--bg);color:var(--fg);cursor:pointer}
+.colors{gap:4px;flex:none}
+#kkTools .colors button{width:33px;height:33px;padding:3px;border-radius:50%;display:grid;place-items:center;border:2px solid transparent;background:none}
+#kkTools .colors button:before{content:'';display:block;width:23px;height:23px;border-radius:50%;background:radial-gradient(circle,var(--dot) 27%,var(--pad) 30%);border:1px solid #8884}
+#kkTools .colors button[aria-pressed=true]{border-color:var(--fg)}
+#kkTools .colors button:hover{border-color:var(--muted)}
+#kkStill{margin-left:auto}
+#sheet.lab:not(.single) svg{max-height:calc(100svh - 235px);min-height:430px}
+#sheet.lab.single svg{max-height:calc(100svh - 195px)}
+#sheet.lab.single [data-kk]{isolation:isolate}
+#sheet.lab.single .hit{stroke:none}
+@media(max-width:970px){#sheet.lab:not(.single) svg{max-height:none}#kkFocus{flex-basis:100%;justify-content:center}}
+@media(max-width:690px){#sheet.lab{align-content:start}#kkTools{gap:6px}#kkTools .colors button{width:28px;height:28px;padding:1px}#kkTools .colors button:before{height:20px;width:20px}#kkType,#kkTools button{font-size:12px;padding:6px 5px}#kkType{max-width:135px}#sheet.lab.single svg{max-height:calc(100svh - 242px)}#sheet.lab:not(.single) svg{min-height:0}}
+@media(max-height:520px) and (orientation:landscape){#sheet.lab.single svg{max-height:calc(100svh - 152px)}#kkFocus{flex-basis:auto}}
 </style></head>
 <body><main>
 <nav aria-label="Просмотр"><header><a href="../" title="Конструктор логотипа">GERA</a><span>Весь цикл</span></header>
@@ -55,8 +74,25 @@ body.negative{background:#000;--bg:#000;--edge:#313131;--muted:#b9b9b9}
 <button id="full">Во весь экран</button><button id="save">Скачать SVG</button>
 </nav>
 <div id="views" role="group" aria-label="Листы">
-<a href="#rank">Рейтинг</a><a href="#digits">Цифры</a><a href="#dots">С точкой</a><a href="#trio">Три имени</a><a href="#rhyme">Рифмы</a><a href="#lin">Linroc</a><a href="#numi">Numi Rumi</a><a href="#nums">Куб 343</a>
+<a href="#rank">Рейтинг</a><a href="#komod">Код Комод</a><a href="#digits">Цифры</a><a href="#dots">С точкой</a><a href="#trio">Три имени</a><a href="#rhyme">Рифмы</a><a href="#lin">Linroc</a><a href="#numi">Numi Rumi</a><a href="#nums">Куб 343</a>
 <button type="button" id="withSymbol" hidden aria-pressed="false">Добавить знак</button>
+</div>
+<div id="kkTools" hidden>
+ <div id="kkFocus" hidden><button id="kkPrev" aria-label="Предыдущая анимация">←</button><strong id="kkName"></strong><button id="kkNext" aria-label="Следующая анимация">→</button></div>
+ <div class="colors" role="group" aria-label="Цвет знака">
+ <button data-palette="0" style="--pad:#0000f5;--dot:#fff" aria-label="Синий и белый" title="Синий и белый"></button>
+ <button data-palette="1" style="--pad:#000;--dot:#c0ff19" aria-label="Лайм на чёрном" title="Лайм на чёрном"></button>
+ <button data-palette="2" style="--pad:#c0ff19;--dot:#000" aria-label="Чёрный на лайме" title="Чёрный на лайме"></button>
+ <button data-palette="3" style="--pad:#000;--dot:#fff" aria-label="Чёрный и белый" title="Чёрный и белый"></button>
+ </div>
+ <select id="kkType" aria-label="Начертание названия">
+ <option value="auto">Разные начертания</option>
+ <option>КОД КОМОД</option>
+ <option>КОДКОМОД</option>
+ <option>код.комод</option>
+ <option value="КОД / КОМОД">В две строки</option>
+ <option value="icon">Только знак</option></select>
+ <button id="kkStill" title="Сохранить текущий кадр в SVG">SVG кадра</button>
 </div>
 <div id="sheet"></div>
 <footer><span id="hint">Нажми на логотип, чтобы увеличить</span>
@@ -360,6 +396,394 @@ function sevenSign(time,download){
 
 const el=id=>document.getElementById(id)
 const {word,furniture,specials}=StudioWord
+
+// Ten independent 6 s ident loops. The same shape functions drive the preview and animated SVG.
+const KK = (()=>{
+const names=['Кот в комоде','КОД → КОМОД','Точно в нишу','Свой бюджет','Штрихкод','Прятки','Из чертежа','Новая секция','Кот в коде','Поворот на 360°']
+const palettes=[['#0000F5','#FFFFFF','#B4D2FF'],['#000000','#C0FF19','#FFFFFF'],['#C0FF19','#080909','#FFFFFF'],['#000000','#FFFFFF','#BDBDBD']]
+const num=v=>Math.round(1000*v)/1000
+const S=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
+const E=(t,a,b)=>S((t-a)/(b-a))
+const win=(t,a,b,c,d)=>E(t,a,b)-E(t,c,d)
+const lin=(a,b,x)=>a+(b-a)*x
+const wave=t=>Math.sin(t*Math.PI*2)
+const TWOPI=Math.PI*2
+const fmt=vs=>vs.map(num).join(' ')
+const roundPath=pts=>'M'+pts.map(p=>fmt(p)).join('L')+'Z'
+const modes=['КОД КОМОД','код.комод','КОД КОМОД','КОД / КОМОД','КОД КОМОД','код.комод','КОД КОМОД','КОД / КОМОД','код.комод','КОД КОМОД']
+function frame(id,time,pal=0){
+ const [b,w,a]=palettes[pal]
+ const t=((time%6)+6)%6
+ const seq=[]
+ const push=(tag,at)=>{for(const k in at)if(typeof at[k]==='number')at[k]=num(at[k]);seq.push([tag,at])}
+ const start=at=>push('g',at), end=()=>seq.push(null)
+ const T=(x,y)=>start({transform:'translate('+fmt([x,y])+')'})
+ const scale=(x,y=x)=>start({transform:'scale('+fmt([x,y])+')'})
+ const rot=(r,x=0,y=0)=>start({transform:'rotate('+fmt([r,x,y])+')'})
+ const fade=v=>start({opacity:Math.max(0,Math.min(1,v))})
+ const rect=(x,y,width,height,fill,r=0)=>push('rect',{x,y,width:Math.max(0,width),height:Math.max(0,height),rx:r,fill})
+ const dot=(cx,cy,r,fill)=>push('circle',{cx,cy,r,fill})
+ const path=(d,fill,extra={})=>push('path',{d,fill,...extra})
+ const stroke=(d,c,wid,cap='round')=>path(d,'none',{stroke:c,'stroke-width':wid,'stroke-linecap':cap,'stroke-linejoin':'round'})
+ const shape=(pts,c)=>path(roundPath(pts),c)
+ function grip(x,y,width,color=b){rect(x-width/2,y,width,3.4,color,1.7)}
+ function eyes(x,y,s,c,blink,gaze){
+  for(let side of [-1,1])push('ellipse',{cx:x+s*(side*6.8+gaze),cy:y,rx:2.05*s,ry:(2.9-2.34*blink)*s,fill:c})
+ }
+ function cat(x,y,s,c,bg,blink=0,gaze=0,tilt=0){
+  T(x,y);rot(tilt);scale(s)
+  path('M-17 -3L-16.6 -17Q-16.6 -19.3 -14.5 -17.9L-6 -11.8Q0 -13.5 6 -11.8L14.5 -17.9Q16.6 -19.3 16.6 -17L17 -3C20 8 14 15 0 15S-20 8 -17 -3Z',c)
+  eyes(0,0,1,bg,blink,gaze)
+  path('M-2 4H2Q2.5 4 2 4.9L.6 6.3Q0 6.9 -.6 6.3L-2 4.9Q-2.5 4 -2 4',bg)
+  end();end();end()
+ }
+ function dresser(x,y,width,h,n=3,c=w,feet=true){
+  if(feet)for(const dx of [4,width-10])rect(x+dx,y+h-1,6,7,c,.75)
+  const k=(h-3*(n-1))/n
+  for(let i=0;i<n;i++){
+   const top=y+i*(k+3)
+   rect(x,top,width,k,c,1.2)
+   grip(x+width/2,top+3.2,Math.min(15,width*.34))
+  }
+ }
+ function ruble(x,y,k,c){
+  T(x,y);scale(k)
+  stroke('M-3 8V-8H1.5C8 -8 8 1 1.5 1H-6M-6 4H3',c,2.3,'square')
+  end();end()
+ }
+ rect(0,0,120,120,b)
+
+
+ if(id===0){
+  const u=(t+2)%6
+  const peek=win(u,.91,1.55,3.1,3.6), open=win(u,.34,.87,3.73,4.22)
+  const look=win(u,1.68,1.96,2.84,3.06), blink=win(u,2.29,2.38,2.42,2.53)
+  const y=38+12*open
+  rect(22,37,76,60,w,2)
+  rect(25,40,70,20,b,1)
+  for(const x of [26,88])rect(x,96,6,7,w,.6)
+  for(const yy of [60,79]){rect(22,yy,76,3.2,b);grip(60,yy+6.5,16)}
+  const yy=lin(72,34,peek)
+  fade(E(u,1.07,1.36)*(1-E(u,3.25,3.49)))
+  cat(60+3*look,yy,1.24,w,b,blink,1.1*look,-7*look)
+  end()
+  rect(22,y-2,76,61-y+2,b)
+  shape([[22,38],[22-6*open,y],[22-6*open,58],[22,56]],a)
+  shape([[98,38],[98+6*open,y],[98+6*open,58],[98,56]],a)
+  rect(22-6*open,y,76+12*open,20,w,1.6)
+  rect(22-6*open,y+20,76+12*open,3,b)
+  grip(60,y+5,16)
+  fade(win(u,1.36,1.58,3,3.26))
+  for(let side of [-1,1]){
+   const xx=60+side*15
+   rect(xx-6,y-6,12,12,b,5.5)
+   rect(xx-4.1,y-5.7,8.2,9.8,w,4.1)
+  }end()
+ }else if(id===1){
+  // Insert the two letters МО between КО and Д.
+  const s=win(t,.64,1.46,4.64,5.39),m=win(t,1.04,1.7,4.38,4.96)
+  const q=win(t,1.35,2,4.08,4.63), lift=win(t,.36,.84,5.2,5.68)
+  const y=28-lift*9
+  rect(17,y,86,12,w,1);grip(60,y+3,14)
+  rect(17,108-y,86,12,w,1);grip(60,111-y,14)
+  const chars=['К','О','М','О','Д']
+  const x=[-1516-s*1120,-552-s*1120,-545,596,531+s*1120]
+  T(60,59)
+  const sz=lin(.0225,.0161,s);scale(sz)
+  for(let i=0;i<5;i++){
+   const v=i===2?m:i===3?q:1
+   T(x[i],-525-(1-v)*650);scale(1,Math.max(.001,v));fade(v)
+   path(StudioWord.alpha[chars[i]][1],i===2||i===3?a:w,{'fill-rule':'evenodd'})
+   end();end();end()
+  }end();end()
+ }else if(id===2){
+  const r=win(t,.5,1.5,3.79,4.95),s=win(t,.73,1.82,3.55,4.62)
+  const outer=35+19*r,inside=29+19*s
+  for(let side of [-1,1]){
+   T(60,60);scale(side,1)
+   stroke('M'+fmt([outer-10,-41])+'h10v82h-10',a,3.4,'butt')
+   end();end()
+  }
+  const x=60-inside
+  const xx=60+inside
+  const part=60+6-12*s
+  const k=win(t,1.31,1.89,3.57,4.02)
+  rect(x,27,part-x-1.5,66,w,1.1)
+  rect(part-8,54,3.6,13,b,1.8)
+  const div=part+1.5
+  dresser(div,27,xx-div,66,3,w,false)
+  rect(x+4,93,5,4,w);rect(xx-9,93,5,4,w)
+  fade(k);rect(x+3,30,part-x-7.5,60,b)
+  rect(x+2,57,part-x-5,4,w);end()
+ }else if(id===3){
+  const p=win(t,.52,1.34,4.51,5.38)-.42*win(t,2.1,2.6,3.42,3.92)
+  const w0=92-40*p, left=60-w0/2
+  const aux=20*(1-p)
+  dresser(left+aux,20,w0-2*aux,48,3,w,true)
+  for(const side of [-1,1]){
+   T(60,0);scale(side,1);fade(1-E(p,.66,1))
+   T(28,20);scale(Math.max(.001,1-p),1);rect(0,0,19,48,w,1)
+   rect(3,3,13,19,b)
+   rect(3,25,13,20,b);end();end()
+   end();end();end()
+  }
+  const px=95-70*p
+  rect(23,89,74,4,a,2);rect(23,89,px-23,4,w,2)
+  dot(px,91,14,b);dot(px,91,11.5,w);ruble(px,91,.88,b)
+ }else if(id===4){
+  const bar=[5,3,9,4,8,4,3,8,5]
+  let x0=23.5
+  for(let i=0;i<9;i++){
+   const z=win(t,.38+i*.102,1.41+i*.102,3.81+(8-i)*.104,4.86+(8-i)*.104)
+   const col=i%3,row=Math.floor(i/3)
+   const xx=lin(x0+bar[i]/2,60+(col-1)*27,z)
+   const yy=lin(60,60+(row-1)*22,z)
+   const wd=lin(bar[i],24,z),ht=lin(63,19,z)
+   rect(xx-wd/2,yy-ht/2,wd,ht,w,z)
+   fade(E(z,.77,1));grip(xx,yy-6,9.5);end()
+   x0+=bar[i]+3
+  }
+  fade(win(t,2.03,2.32,3.54,3.89))
+  rect(25,91,7,6,w);rect(88,91,7,6,w);end()
+
+
+ }else if(id===5){
+  const u=(t+2.5)%6
+  const p=win(u,.44,1.56,3.42,4.44)
+  const p1=win(u,1.14,1.65,3.23,3.75)
+  const blink=win(u,2.54,2.64,2.69,2.8)
+  rect(21,16,78,86,w,1.5)
+  rect(25,20,70,78,b,1)
+  rect(26,45,68,3,w)
+  rect(26,78,68,3,w)
+  rect(26,102,6,4,w)
+  rect(88,102,6,4,w)
+  // The eyelids, ears and paws are occluded by the two sliding panels.
+  const px=60-3+win(u,1.45,2.05,2.8,3.3)*5
+  cat(px,78-13*p1,.86,w,b,blink,1.1*Math.cos(3*u),6*wave(u/2))
+  rect(32,81,56,17,b);rect(26,78,68,3,w)
+  rect(21,21,36-17.2*p,76,w)
+  rect(63+17.2*p,21,36-17.2*p,76,w)
+  rect(51-17.2*p,47,3.6,20,b,1.8);rect(65+17.2*p,47,3.6,20,b,1.8)
+  rect(58.4-17.2*p,19,3.2,80,b);rect(58.4+17.2*p,19,3.2,80,b)
+ }else if(id===6){
+  const split=win(t,.69,1.66,3.02,4.07)
+  const open=win(t,1.81,2.33,2.75,3.39)
+  const show=win(t,.3,1.06,3.66,4.28)
+  const x=20,y=34,dx=18,dy=-12,width=62
+  fade(show)
+  for(const xx of [20,82])stroke('M'+fmt([xx,21])+'v79',a,1.3,'butt')
+  for(const yy of [34,88])stroke('M12 '+yy+'h94',a,1.3,'butt')
+  end()
+  shape([[24,35],[42,23],[97,23],[97,76],[79,88],[24,88]],b)
+  T(9*split,0)
+  shape([[83,35],[100,23],[100,77],[83,89]],a)
+  end()
+  for(let i=2;i>=0;i--){
+   const move=[1,.65,.32][i]*open
+   T(-9*move,7*move+(i-1)*6*split)
+   const top=36+18*i
+   shape([[x,top],[x+dx,top+dy],[82+dx,top+dy],[82,top]],a)
+   path('M20 '+top+'h23q1 5 7 5q6 0 7 -5h23v15H20Z',w)
+   end()
+  }
+  T(0,-11*split)
+  shape([[19,33],[37,21],[100,21],[82,33]],w)
+  end()
+  T(0,10*split)
+  rect(20,90,61,4,w)
+  shape([[83,89],[100,77],[100,81],[83,93]],a)
+  end()
+ }else if(id===7){
+  const u=(t+2.08)%6
+  const modules=[
+   [[-1,0],[-1,0],[-.5,0]],[[0,0],[0,0],[.5,0]],[[1,0],[1,0],[.5,1]],
+   [[-1,1],[0,1],[-.5,1]],[[0,1],[1,1],[-.5,2]],[[1,1],[1,2],[.5,2]]
+  ]
+  const k=win(u,1.78,2.09,3.03,3.31)
+  const A=E(u,.37,1.56),C=E(u,4.32,5.55)
+  const bottom=89+13*(A-C)
+  const order=[0,1,2,3,4,5]
+  for(const i of order){
+   const cells=modules[i],delay=[0,1,3,3,2,0][i]*.096
+   const s=E(u,.23+delay,1.32+delay),r=E(u,2.13+delay,3.3+delay),v=E(u,4.07+delay,5.34+delay)
+   const get=j=>cells[0][j]+(cells[1][j]-cells[0][j])*s+(cells[2][j]-cells[1][j])*r+(cells[0][j]-cells[2][j])*v
+   const hop=(s*(1-s)+r*(1-r)+v*(1-v))*18
+   const xx=60+get(0)*30,yy=bottom-(get(1)+.5)*29-hop
+   T(xx,yy);scale(1-.0045*hop)
+   rect(-14.5,-14,29,28,b,1.4)
+   rect(-13.7,-13.3,27.4,26.6,w,.8)
+   if(i===0||i===3||i===4){
+    rect(-10.4,-10,20.8,20,b)
+    if(i===4){
+     fade(k);cat(0,1,.47,w,b,win(u,2.03,2.1,2.18,2.27),0,0);end()
+    }
+   }else grip(0,-8.2,10)
+   end();end()
+  }
+ }else if(id===8){
+  const u=(t+2.6)%6
+  const code=win(u,.55,1.66,3.38,4.54)
+  const face=win(u,1.29,1.81,3.26,3.91)
+  const blink=win(u,2.12,2.22,2.29,2.38)
+  const v=lin(19,34,code),z=lin(19,13,code)
+  fade(1-code)
+  dresser(25,30,70,60,3,w,false)
+  end()
+  for(const side of [-1,1]){
+   T(60,60);scale(side,1)
+   stroke('M'+fmt([60-v,-30+9*code])+'L'+fmt([60-z,0])+'L'+fmt([60-v,30-9*code]),w,6,'square')
+   end();end()
+  }
+  fade(face)
+  cat(60,61,1.085,w,b,blink,1.35*wave(u/1.9),-6*wave(u/2.7))
+  end()
+ }else if(id===9){
+  // Parallel projection of a rotating object with two different storage faces.
+  const angle=(22+360*(.14*t/6+.43*E(t,.47,2.34)+.43*E(t,3.46,5.33)))*Math.PI/180
+  const h=58,depth=38,width=68,cs=Math.cos(angle),sn=Math.sin(angle),sk=.265
+  const P=(x,y,z)=>[60+cs*x-sn*z,60+y+sk*(sn*x+cs*z)]
+  const plane=(x1,y1,z1,x2,y2,z2,col)=>shape([P(x1,y1,z1),P(x2,y1,z2),P(x2,y2,z2),P(x1,y2,z1)],col)
+  const top=[[ -34,-19],[34,-19],[34,19],[-34,19]].map(([x,z])=>P(x,-h/2,z))
+  shape(top,w)
+  // Project onto axes and fade only edge-on, keeping all faces in the SVG for export.
+  for(const side of [1,-1]){
+   const z=side*19
+   fade(E(cs*side,0,.028))
+   plane(-34,-29,z,34,29,z,b)
+   if(side===1){
+    for(let j=0;j<3;j++){
+     const top=-27+j*19
+     plane(-34,top,z,34,top+16.4,z,w)
+     plane(-7,top,z,7,top+4,z,b)
+    }
+   }else{
+    plane(-34,-27,z,34,27,z,w)
+    for(const dx of [-30,2])for(const dy of [-23,2])plane(dx,dy,z,dx+28,dy+21,z,b)
+   }
+   end()
+   const x=34*side
+   fade(E(sn*side,0,.028))
+   plane(x,-29,-19,x,29,19,b)
+   plane(x,-27,-18,x,27,17,a)
+   const letter=[[9,-12],[4,-12],[4,-2],[-5,-12],[-11,-12],[-1,-1],[-12,12],[-5,12],[4,2],[4,12],[9,12]]
+   shape(letter.map(([p,q])=>P(x,q,p*side)),b)
+   end()
+  }
+ }
+ return seq
+}
+
+
+function art(id,time,pal,animated=false){
+ const values=frame(id,time,pal)
+ const n=120
+ const steps=animated?Array.from({length:n+1},(_,j)=>frame(id,time+j*6/n,pal)):null
+ let svg=''
+ for(let i=0;i<values.length;i++){
+  if(!values[i]){svg+='</g>';continue}
+  const [tag,at]=values[i]
+  svg+='<'+tag
+  let extra=''
+  for(const [key,first] of Object.entries(at)){
+   svg+=' '+key+'="'+first+'"'
+   if(!steps)continue
+   const data=steps.map(v=>v[i][1][key])
+   if(data.every(v=>v===first))continue
+   const ix=[]
+   for(let j=0;j<=n;j++)if(!j||j===n||data[j]!==data[j-1]||data[j]!==data[j+1])ix.push(j)
+   const tf=key==='transform'
+   const type=tf?'Transform type="'+first.split('(')[0]+'"':''
+   const channel=ix.map(j=>tf?data[j].split('(')[1].slice(0,-1):data[j]).join(';')
+   extra+='<animate'+type+' attributeName="'+key+'" dur="6s" repeatCount="indefinite" keyTimes="'+ix.map(j=>+(j/n).toFixed(6)).join(';')+'" values="'+channel+'"/>'
+  }
+  svg+='>'+extra
+  if(tag!=='g')svg+='</'+tag+'>'
+ }
+ return svg
+}
+function bind(host){
+ return Array.from(host.querySelectorAll('g[data-kk]'),g=>({
+  id:+g.dataset.kk, nodes:Array.from(g.querySelectorAll('*')), prev:[]
+ }))
+}
+function draw(scenes,time,pal){
+ for(const obj of scenes){
+  const now=frame(obj.id,time,pal)
+  let i=0
+  for(const step of now){
+   if(!step)continue
+   const node=obj.nodes[i],old=obj.prev[i]||{}
+   for(const key in step[1])if(old[key]!==step[1][key])node.setAttribute(key,step[1][key])
+   obj.prev[i++]=step[1]
+  }
+ }
+}
+return {frame,art,bind,draw,names,modes,palettes}
+})()
+
+let kkScenes=[],kkPalette=0,kkLabel='auto'
+const motionIndex=hash=>/^#komod-(10|[1-9])$/.test(hash)?Number(hash.slice(7))-1:-1
+const duration=()=>mode==='komod'?6:12
+function kkSheet(save=false,still=false){
+ const large=single>=0
+ const chosen=large?[single]:KK.names.map((n,i)=>i)
+ const bg=negative?'#000':'#FFF',fg=negative?'#FFF':'#000',line=negative?'#333':'#E1E1E6'
+ const simple=kkLabel==='icon'
+ const cols=large?1:simple?(narrow.matches&&!save?2:5):(narrow.matches&&!save?1:2)
+ const marks=chosen.map(id=>simple?{width:120,mark:''}:word(kkLabel==='auto'?KK.modes[id]:kkLabel,fg))
+ const cw=simple?(large?120:178):Math.ceil(Math.max(...marks.map(m=>m.width))*.74)+(large?44:46)
+ const rh=large?120:simple?184:122
+ const W=cw*cols,H=Math.ceil(marks.length/cols)*rh
+ let out='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-label="Код Комод"><title>КОД КОМОД · '+(large?KK.names[single]:'10 вариантов')+'</title>'
+ if(!save||!large)out+='<rect width="100%" height="100%" fill="'+bg+'"/>'
+ for(let j=1;j<H/rh;j++)out+='<path d="M10 '+(rh*j)+'h'+(W-20)+'" stroke="'+line+'"/>'
+ chosen.forEach((id,i)=>{
+  const x=cw*(i%cols),y=rh*Math.floor(i/cols)
+  const logo=marks[i],number=String(id+1).padStart(2,'0')
+  const label=number+' · '+KK.names[id]
+  const action=(large?'Свернуть ':'Увеличить ')+label
+  const click=save?'':' class="brand" role="button" tabindex="0" aria-label="'+action+'"'
+  const hit=save?'':'<rect x="1" y="1" width="'+(cw-2)+'" height="'+(rh-2)+'" class="hit" fill="transparent"/>'
+  const markup=KK.art(id,save&&!still?0:t,kkPalette,save&&!still)
+  const iconScale=simple?1:.74
+  const sx=simple?(cw-120)/2:21
+  const sy=simple?(large?0:16):(rh-120*iconScale)/2
+  const stack=kkLabel==='КОД / КОМОД'||kkLabel==='auto'&&KK.modes[id]==='КОД / КОМОД'
+  const lettering=large||simple?logo.mark:'<g transform="'+(stack?'translate(151 43) scale(.81) translate(-151 -60)':'translate(0 -16)')+'">'+logo.mark+'</g>'
+  out+='<g transform="translate('+x+' '+y+')"'+click+'><title>'+label+'</title>'+hit+'<g transform="translate('+sx+' '+sy+') scale('+iconScale+')"><g data-kk="'+id+'">'+markup+'</g>'+lettering+'</g>'
+  if(!large)out+='<text x="'+(simple?cw/2:sx+151*iconScale)+'" y="'+(simple?161:98)+'" fill="'+(negative?'#bbb':'#515460')+'" font-family="Arial,Helvetica,sans-serif" text-anchor="'+(simple?'middle':'start')+'" font-size="'+(simple?13.8:15.2)+'">'+label+'</text>'
+  out+='</g>'
+ })
+ return out+'</svg>'
+}
+function setTimer(){
+ const v=duration()
+ el('time').max=v*1000
+ el('time').value=Math.round(t*1000)
+ el('readout').textContent=t.toFixed(1).replace('.',',')+' / '+v+' с'
+}
+function kkSetup(host){
+ const active=mode==='komod'
+ host.classList.toggle('lab',active)
+ el('kkTools').hidden=!active
+ el('kkFocus').hidden=single<0
+ el('save').textContent=active?'SVG с анимацией':'Скачать SVG'
+ if(active){
+  document.querySelector('header span').textContent='Код Комод · '+(single<0?'10 вариантов':(String(single+1).padStart(2,'0')+' / 10'))
+  el('kkName').textContent=single>=0?KK.names[single]:''
+  el('kkType').value=kkLabel
+  document.querySelectorAll('[data-palette]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.palette===kkPalette)))
+ }
+ setTimer()
+}
+function changeLook(i){
+ single=i
+ history.replaceState(null,'',i<0?'#komod':'#komod-'+(i+1))
+ show()
+ window.scrollTo(0,i<0?previousY:0)
+}
+
 const numberSheet=[["ШКАФ 1:1","Как на экране, так и дома"],["ШАГ 32","Шаг 32 мм в мебельной системе"],["+1 М²","Больше свободного места дома"],["КОМОД 303","Три ящика с каждой стороны, без ручек"],["ПОЛКИ 2×2","Четыре ячейки для начала"],["3 ОСИ","Ширина, высота и глубина"],["0 ЛИШНЕГО","Только нужные вам секции"],["В 4 РУКИ","Вы проектируете, мы делаем"],["СТЫК 90°","Прямой угол как фирменная деталь"],["КОД 001","У каждого проекта свой номер"]]
 const dotSheet=["место.есть","дом.впору","такт.дизайн","паз.дизайн","код.формы","ритм.линий","по.полкам","ваша.ниша","код.комод","код.мебели"]
 const notes=new Map(numberSheet)
@@ -374,6 +798,7 @@ const presets={
 }
 const original='GERAFANERA~BLACKRAFT~LINROC~Linroc~GIGROC~Gigroc~ARTROC~Artroc~REFIT~DEFIT~CUBIX~KVIK~KREPKO~NUMIRUMI~GERASIMOV-MEBEL~GERASIMOV-STUDIO'
 function modeOf(hash){
+ if(hash==="#komod"||motionIndex(hash)>=0)return "komod"
  const key=hash.replace(/^#/,'')
  if(['LINROCK~GEEKROCK~ARTROCK','Linrock~Geekrock~Artrock'].includes(key))return 'trio'
  if(!key || key===original || key.startsWith(original.slice(0,original.indexOf('~GERASIMOV-MEBEL'))+'~NUMI_RUMI~NUMI-RUMI~GERASIMOV-MEBEL~GERASIMOV-STUDIO~GERASIMOV~'))return 'rank'
@@ -381,6 +806,7 @@ function modeOf(hash){
 }
 let mode=modeOf(location.hash)
 function namesFromUrl(fragment){
+ if(mode==="komod")return KK.names
  const source=presets[mode]||fragment.replace(/^#/,'').split('~').slice(0,32)
  const chosen=[]
  for(const raw of source){
@@ -399,7 +825,7 @@ const narrow=matchMedia('(max-width: 690px)')
 let panelNodes=[]
 let names=namesFromUrl(location.hash)
 let withSymbol=false
-let single=-1,negative=mode==='dots',playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,t=0,prior=performance.now(),parts=[],lastFrame=''
+let single=motionIndex(location.hash),negative=mode==='dots',playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,t=0,prior=performance.now(),parts=[],lastFrame=''
 function sheetMarkup(download=false){
  const list=single===-1?names:[names[single]],fill=negative?'#FFFFFF':'#000000',paper=negative?'#000000':'#FFFFFF',rule=negative?'#454143':'#E8E9EE'
  const logos=list.map(n=>word(n,fill)),large=list.length===1
@@ -459,22 +885,25 @@ const host=el('sheet')
  el('views').hidden=single>=0
  document.querySelectorAll('#views a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+mode?'page':'false'))
  document.querySelector('header span').textContent=mode==='dots'&&!withSymbol?'Словесный знак':single<0&&['digits','rank'].includes(mode)?(mode==='rank'?ranking.length:numberSheet.length)+' названий · Весь цикл':'Весь цикл'
- host.innerHTML=sheetMarkup()
+ kkSetup(host)
+ host.innerHTML=mode==='komod'?kkSheet():sheetMarkup()
+ kkScenes=mode==='komod'?KK.bind(host):[]
  host.classList.toggle('single',single>=0)
  parts=Array.from(host.querySelectorAll('#motion path'))
  panelNodes=Array.from(host.querySelectorAll('[data-panel]'))
  el('back').hidden=single<0
  el('hint').textContent=single<0?'Нажми на логотип, чтобы увеличить':'Нажми на логотип, чтобы вернуться'
  host.querySelectorAll('g.brand').forEach((g,i)=>{
-   function zoom(){if(single<0){previousY=window.scrollY;single=i;show();window.scrollTo(0,0)}else leaveZoom()}
+   function zoom(){if(single<0){previousY=window.scrollY;if(mode==='komod')return changeLook(i);single=i;show();window.scrollTo(0,0)}else leaveZoom()}
    g.onclick=zoom
    g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom()}}
  })
 }
 function paint(){
- let key=t.toFixed(2)
+ let key=mode+' '+(mode==='komod'?Math.floor(t*36):t.toFixed(2))
  if(key===lastFrame)return
  lastFrame=key
+ if(mode==='komod'){KK.draw(kkScenes,t,kkPalette);setTimer();return}
  for(const p of panelNodes){
   const i=+p.dataset.panel,[,x,y]=slats[i],s=shift7(t,i)
   const value='translate('+(x*s).toFixed(3)+' '+(y*s).toFixed(3)+')'
@@ -495,18 +924,34 @@ el('full').hidden=!document.fullscreenEnabled
 el('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{el('full').hidden=true}}
 document.onfullscreenchange=()=>{el('full').textContent=document.fullscreenElement?'Свернуть':'Во весь экран'}
 let previousY=0
-function leaveZoom(){single=-1;show();window.scrollTo(0,previousY)}
+function leaveZoom(){if(mode==='komod')return changeLook(-1);single=-1;show();window.scrollTo(0,previousY)}
 el('back').onclick=leaveZoom
-el('save').onclick=()=>{
- const blob=new Blob([sheetMarkup(true)],{type:'image/svg+xml;charset=utf-8'})
- const a=document.createElement('a')
- a.href=URL.createObjectURL(blob);a.download=(single<0?'GERA-'+(mode||'sheet')+'-'+names.length:names[single].replace(' / ','-stack-').replaceAll(' ','-').replaceAll(':','-'))+(mode==='dots'&&!withSymbol?'':'-Cycle')+'.svg'
- document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+function saveFile(art,name){
+ const blob=new Blob([art],{type:'image/svg+xml;charset=utf-8'})
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(blob);link.download=name+'.svg'
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
-window.onhashchange=()=>{const prev=mode;mode=modeOf(location.hash);if(mode==='dots'||prev==='dots')negative=mode==='dots';names=namesFromUrl(location.hash);single=-1;show();window.scrollTo(0,0)}
+const kkFile=()=> 'KOD-KOMOD-'+(single<0?'all':String(single+1).padStart(2,'0'))+['-blue','-night','-lime','-mono'][kkPalette]
+el('save').onclick=()=>{
+ if(mode==='komod')return saveFile(kkSheet(true),kkFile()+'-loop')
+ const name=single<0?'GERA-'+(mode||'sheet')+'-'+names.length:names[single].replace(' / ','-stack-').replaceAll(' ','-').replaceAll(':','-')
+ saveFile(sheetMarkup(true),name+(mode==='dots'&&!withSymbol?'':'-Cycle'))
+}
+el('kkStill').onclick=()=>saveFile(kkSheet(true,true),kkFile()+'-still')
+el('kkType').onchange=e=>{kkLabel=e.target.value;show()}
+el('kkPrev').onclick=()=>changeLook((single+9)%10)
+el('kkNext').onclick=()=>changeLook((single+1)%10)
+document.querySelectorAll('[data-palette]').forEach(b=>b.onclick=()=>{kkPalette=+b.dataset.palette;show()})
+window.onhashchange=()=>{
+ const prev=mode;mode=modeOf(location.hash)
+ if(mode==='dots'||prev==='dots')negative=mode==='dots'
+ if(mode==='komod'||prev==='komod'){previousY=0;t=0}
+ names=namesFromUrl(location.hash);single=motionIndex(location.hash);show();window.scrollTo(0,0)
+}
 narrow.addEventListener('change',show)
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&single>=0){leaveZoom()}if(e.code==='Space'&&e.target===document.body){e.preventDefault();run(!playing)}})
-function tick(now){if(playing&&parts.length){t=(t+Math.max(0,now-prior)/1000)%12;paint()}prior=now;requestAnimationFrame(tick)}
+document.addEventListener('keydown',e=>{if(mode==='komod'&&single>=0&&!['INPUT','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();changeLook((single+(e.key==='ArrowLeft'?9:1))%10);return}if(e.key==='Escape'&&single>=0){leaveZoom()}if(e.code==='Space'&&e.target===document.body){e.preventDefault();run(!playing)}})
+function tick(now){if(playing&&(parts.length||kkScenes.length)){t=(t+Math.max(0,now-prior)/1000)%duration();paint()}prior=now;requestAnimationFrame(tick)}
 show();run(playing);requestAnimationFrame(tick)
 </script>
 </body></html>
