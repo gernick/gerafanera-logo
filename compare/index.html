@@ -73,6 +73,34 @@ body.negative:has(#sheet.shelf){--bg:#000;background:#000}
 #sheet.shelf svg{max-height:calc(100svh - 200px)}
 @media(max-width:970px){#kkVariant{font-size:13px}#sheet.lab.pair svg{max-height:calc(100svh - 260px)}}
 @media(max-width:690px){#kkTools{justify-content:center}#kkVariant{font-size:12px;padding:5px}#kkStill{margin-left:0}#sheet.lab.single{align-content:center}#sheet.lab.single svg{min-height:0}#sheet.lab.pair svg{max-height:max(35svh,calc(100svh - 295px))}}
+
+#kkPen{background:var(--bg);color:var(--fg);border:1px solid var(--edge);border-radius:6px;font:14px Arial,sans-serif;min-height:32px;padding:7px 9px}
+#sheet.lab.single.pair .brand{cursor:zoom-in}
+@media(max-width:1150px){
+ #kkTools{justify-content:center}
+ #kkName{min-width:0}
+ #kkFocus{gap:6px}
+ #kkTools button,#kkPen,#kkType,#kkVariant{font-size:13px;padding:6px}
+ #kkTools .colors button{padding:2px}
+}
+@media(max-width:1040px){#kkFocus{flex-basis:100%;justify-content:center}#kkStill{margin:0}}
+@media(max-width:720px){
+ #kkTools{justify-content:center;gap:6px}
+ #kkTools button,#kkPen,#kkType,#kkVariant{font-size:12px;padding:6px 4px}
+ #kkTools .colors button{padding:1px}
+ #kkPen,#kkVariant,#kkPair{min-width:0}
+ #hint.split{display:block;flex:1 0 100%;font-size:12px;text-align:center}
+ #sheet.lab.pair svg{max-height:max(30svh,calc(100svh - 322px))}
+}
+@media(max-width:450px){
+ #kkTools{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.14fr) minmax(0,.94fr)}
+ #kkTools #kkFocus{grid-column:1/-1}
+ #kkTools .colors{justify-content:center;gap:1px}
+ #kkTools .colors button{width:26px;height:26px}
+ #kkType{width:100%;max-width:100%}
+ #kkVariant:has(option[value="solid"]:checked), #kkVariant:has(option[value="classic"]:checked){grid-column:1/3}
+ #kkFocus[hidden]~#kkType{grid-column:auto}
+}
 </style></head>
 <body><main>
 <nav aria-label="Просмотр"><header><a href="../" title="Конструктор логотипа">GERA</a><span>Весь цикл</span></header>
@@ -92,6 +120,13 @@ body.negative:has(#sheet.shelf){--bg:#000;background:#000}
   <option value="flat">Контур · прямо</option>
   <option value="solid">Силуэт</option>
   <option value="classic">Исходная</option>
+ </select>
+ <select id="kkPen" aria-label="Линии знака" hidden>
+  <option value="sharp">Три толщины</option>
+  <option value="even">Одна толщина</option>
+  <option value="compact">Знак 32–48 px</option>
+  <option value="soft">Скругления</option>
+  <option value="compare">До и после</option>
  </select>
  <button id="kkPair" hidden aria-pressed="false">Сравнить цвета</button>
  <div class="colors" role="group" aria-label="Цвет знака">
@@ -216,7 +251,7 @@ Object.assign(alpha,{'В':alpha.B,'Н':alpha.H,'Х':alpha.X,
  'Ы':[1164,'M0 0H184V360H423C669 360 808 480 808 681C808 882 669 1000 423 1000H0ZM184 524V836H409C546 836 621 787 621 681C621 573 546 524 409 524ZM980 0H1164V1000H980Z']
 })
 
-// Lowercase forms, including the terminal k in Gigrock.
+// Additional lowercase forms for the geometric wordmarks.
 Object.assign(roundGlyphs,{
  a:[620,'M620 389V1000H462V943Q404 1006 295 1006C126 1006 0 861 0 692C0 518 126 378 297 378C375 378 426 407 462 441V414ZM310 542A151 151 0 1 0 310 844A151 151 0 1 0 310 542Z'],
  k:[605,'M0 52L162 0V568L372 389H591L331 629L605 1000H407L216 736L162 787V1000H0Z']
@@ -426,7 +461,7 @@ const TWOPI=Math.PI*2
 const fmt=vs=>vs.map(num).join(' ')
 const roundPath=pts=>'M'+pts.map(p=>fmt(p)).join('L')+'Z'
 const modes=['КОД КОМОД','код.комод','КОД КОМОД','КОД / КОМОД','КОД КОМОД','код.комод','КОД КОМОД','КОД / КОМОД','код.комод','КОД КОМОД']
-function frame(id,time,pal=0,classic=false){
+function frame(id,time,pal=0,classic=false,profile='sharp'){
  const [b,w,a]=palettes[pal]
  const t=((time%6)+6)%6
  const seq=[]
@@ -494,65 +529,115 @@ function frame(id,time,pal=0,classic=false){
   const foot=6+tv-2*tall
   const x=W/2, y=H/2, z=D/2
   const center=58+11*open
-  const v=2.65
-  const pen=(d,fill='none',sw=v)=>path(d,fill,{stroke:w,'stroke-width':sw,'stroke-linejoin':'round','stroke-linecap':'round'})
+  // Stroke hierarchy in the 120-unit master. Compensate the local cat transform.
+  const sharp=profile!=='soft',even=profile==='even', small=profile==='compact'
+  const v=small?4.1:sharp?(even?2.65:3):2.65
+  const fur=small?3.45:even?v:2.25, seam=small?3:even?v:1.875
+  const pen=(d,fill='none',sw=v,hard=sharp)=>path(d,fill,{stroke:w,'stroke-width':sw,
+   'stroke-linejoin':hard?'miter':'round','stroke-linecap':hard?'butt':'round',
+   ...(hard?{'stroke-miterlimit':2}:{})})
   const P=(X,Y,Z)=>[60+cs*X+sn*Z,center+co*Y+si*(cs*Z-sn*X)]
-  const line=(p,q,h=v)=>pen('M'+fmt(p)+'L'+fmt(q),'none',h)
+  const line=(p,q,h=sharp?seam:v)=>pen('M'+fmt(p)+'L'+fmt(q),'none',h)
   const face=pts=>pen(roundPath(pts),b)
   const top=center-y
   // Cat, masked below by the top drawer. The paws drop a few frames apart.
   fade(1-win(t,.915,1,5.47,5.57))
   T(60+2.1*look,top-10-3.6*up+32*duck)
   rot(-7.8*look);scale(1.13)
-  pen('M-17 9V-15.8Q-17 -18.4 -15 -17.1L-6 -11Q0 -12.4 6 -11L15 -17.1Q17 -18.4 17 -15.8V9Q17 15 10 15H-10Q-17 15 -17 9Z',b,2.4)
-  eyes(0,-.5,.92,w,blink,1.2*look)
+  pen('M-17 9V-15.8Q-17 -18.4 -15 -17.1L-6 -11Q0 -12.4 6 -11L15 -17.1Q17 -18.4 17 -15.8V9Q17 15 10 15H-10Q-17 15 -17 9Z',b,sharp?fur/1.13:2.4,false)
+  eyes(0,-.5,small?1.07:.92,w,blink,1.2*look)
   path('M-1.95 3.4H1.95Q2.42 3.4 2.1 4L.52 5.86Q0 6.35 -.52 5.86L-2.1 4Q-2.42 3.4 -1.95 3.4Z',w)
   end();end();end();end()
   for(const side of [-1,1])for(const depth of [-1,1]){
    const X=side*(x-6),Z=depth*(z-3)
-   line(P(X,y-1,Z),P(X,y+foot,Z),v+.25)
+   line(P(X,y-1,Z),P(X,y+foot,Z),sharp?v:v+.25)
   }
   // Draw only the exterior faces, using constant path topology for SVG export.
-  face([P(-x,-y,-z),P(x,-y,-z),P(x,-y,z),P(-x,-y,z)])
-  for(const side of [-1,1]){
-   fade(E(-side*sn,0,.035))
-   face([P(x*side,-y,z),P(x*side,-y,-z),P(x*side,y,-z),P(x*side,y,z)])
-   end()
+  if(sharp){
+   // Use one continuous perimeter. Stroking the three faces separately leaves
+   // tiny protruding tips where projected corners overlap.
+   const dx=cs>=0?1:-1, dz=sn>=0?1:-1
+   const left=h=>P(-x*dx,h,-z*dz), right=h=>P(x*dx,h,z*dz)
+   if(flat)face([left(-y),right(-y),right(y),left(y)])
+   else{
+    face([left(-y),P(x*dz,-y,-z*dx),right(-y),right(y),P(-x*dz,y,z*dx),left(y)])
+    const edge=even?v:(fur+v)/2
+    // Keep each projected edge bound to its own corner for SVG interpolation.
+    for(const side of [-1,1]){
+     fade(E(side*cs*si,0,.02));line(P(-x,-y,side*z),P(x,-y,side*z),edge);end()
+     fade(E(-side*sn*si,0,.02));line(P(side*x,-y,-z),P(side*x,-y,z),edge);end()
+     for(const depth of [-1,1]){
+      fade(E(Math.min(-side*sn,depth*cs),0,.035))
+      line(P(side*x,-y,depth*z),P(side*x,y,depth*z),edge)
+      end()
+     }
+    }
+   }
+  }else{
+   face([P(-x,-y,-z),P(x,-y,-z),P(x,-y,z),P(-x,-y,z)])
+   for(const side of [-1,1]){
+    fade(E(-side*sn,0,.035))
+    face([P(x*side,-y,z),P(x*side,-y,-z),P(x*side,y,-z),P(x*side,y,z)])
+    end()
+   }
   }
   fade(E(-cs,0,.028))
-  face([P(-x,-y,-z),P(x,-y,-z),P(x,y,-z),P(-x,y,-z)])
-  for(const h of [-.5,0,.5])line(P(-x,y*h,-z),P(x,y*h,-z),v-.2)
+  if(!sharp)face([P(-x,-y,-z),P(x,-y,-z),P(x,y,-z),P(-x,y,-z)])
+  for(const h of [-.5,0,.5])line(P(-x,y*h,-z),P(x,y*h,-z),sharp?seam:v-.2)
   end()
   fade(E(cs,0,.028))
-  face([P(-x,-y,z),P(x,-y,z),P(x,y,z),P(-x,y,z)])
-  const q=1-E(bay,.06,.82)
-  for(const side of [-1,1]){
-   const width=x*q
-   fade(E(q,0,.24));line(P(-width,side*y/3,z),P(width,side*y/3,z));end()
-  }
-  // Two side doors move in until they meet at a single central seam.
+  if(!sharp)face([P(-x,-y,z),P(x,-y,z),P(x,y,z),P(-x,y,z)])
+  // Drawer rails stay attached to the sliding doors, even mid-transition.
   const inset=lin(x,16,bay)*(1-tall)
+  if(sharp){
+   const split=y/3*(1-win(t,1.43,1.87,4.58,5.14))
+   for(const side of [-1,1]){
+    fade(side===1?E(split,0,seam):1)
+    line(P(-inset,side*split,z),P(inset,side*split,z));end()
+   }
+  }else{
+   const q=1-E(bay,.06,.82)
+   for(const side of [-1,1]){
+    const width=x*q
+    fade(E(q,0,.24));line(P(-width,side*y/3,z),P(width,side*y/3,z));end()
+   }
+  }
   for(const side of [-1,1]){
-   fade(E(bay,.02,.34))
+   fade((sharp?E(x-inset,0,v/2):E(bay,.02,.34))*(sharp&&side===1?E(inset,0,seam):1))
    line(P(inset*side,-y,z),P(inset*side,y,z));end()
   }
-  fade(E(tv,.56,.91))
-  line(P(-inset,0,z),P(inset,0,z))
-  end()
+  if(!sharp){
+   fade(E(tv,.56,.91))
+   line(P(-inset,0,z),P(inset,0,z))
+   end()
+  }
   const notch=1-E(bay,0,.48)
-  fade(notch)
-  rect(53.7,top-v/2-.35,12.6,v+.70,b)
-  pen('M'+fmt([53,top])+'Q54.5 '+num(top+4.75)+' 60 '+num(top+4.75)+'T67 '+num(top),b,v-.2)
+  fade(sharp?E(notch,0,.18):notch)
+  if(sharp){
+   // The pull sits flush in the lip of the drawer and repeats the tile's right angles.
+   const depth=lin(v/2-seam/2,3.5,notch)
+   rect(54,top-v/2-.5,12,v+1,b)
+   pen('M54 '+num(top-v/2)+'V'+num(top+depth)+'H66V'+num(top-v/2),b,seam)
+  }else{
+   rect(53.7,top-v/2-.35,12.6,v+.70,b)
+   pen('M'+fmt([53,top])+'Q54.5 '+num(top+4.75)+' 60 '+num(top+4.75)+'T67 '+num(top),b,v-.2)
+  }
   end()
-  const handle=E(tall,.8,1)
+  const handle=sharp?E(tall,.94,1):E(tall,.8,1)
   fade(handle*E(cs,0,.27))
-  const C=P(0,0,z)
-  push('ellipse',{cx:C[0],cy:C[1],rx:4.15*Math.abs(cs),ry:4.15,fill:b,stroke:w,'stroke-width':v-.15})
+  if(sharp){
+   // Project a square pull onto the moving front instead of an ellipse.
+   const r=small?4:3.5
+   pen(roundPath([P(-r,-r,z),P(r,-r,z),P(r,r,z),P(-r,r,z)]),b,seam)
+  }else{
+   const C=P(0,0,z)
+   push('ellipse',{cx:C[0],cy:C[1],rx:4.15*Math.abs(cs),ry:4.15,fill:b,stroke:w,'stroke-width':v-.15})
+  }
   end();end()
   for(const side of [-1,1]){
    const paw=1-win(t,.79+side*.044,.97+side*.044,5.56+side*.05,5.89+side*.05)
-   T(60+side*14.1,top-.12-side*.45*up);scale(paw)
-   push('rect',{x:-4.13,y:-4.7,width:8.26,height:9.25,rx:4.13,fill:b,stroke:w,'stroke-width':2.4})
+   T(60+side*(sharp?15.35:14.1),top-.12-side*.45*up);scale(paw)
+   push('rect',{x:-4.13,y:-4.7,width:8.26,height:9.25,rx:4.13,fill:b,stroke:w,'stroke-width':sharp?fur:2.4})
    end();end()
   }
  }else if(id===0&&!classic){
@@ -851,10 +936,10 @@ function frame(id,time,pal=0,classic=false){
 }
 
 
-function art(id,time,pal,animated=false,classic=false){
- const values=frame(id,time,pal,classic)
+function art(id,time,pal,animated=false,classic=false,profile='sharp'){
+ const values=frame(id,time,pal,classic,profile)
  const n=(classic==='spin'||classic==='line')?216:144
- const steps=animated?Array.from({length:n+1},(_,j)=>frame(id,time+j*6/n,pal,classic)):null
+ const steps=animated?Array.from({length:n+1},(_,j)=>frame(id,time+j*6/n,pal,classic,profile)):null
  let svg=''
  for(let i=0;i<values.length;i++){
   if(!values[i]){svg+='</g>';continue}
@@ -880,12 +965,12 @@ function art(id,time,pal,animated=false,classic=false){
 }
 function bind(host){
  return Array.from(host.querySelectorAll('g[data-kk]'),g=>({
-  id:+g.dataset.kk, ink:g.getAttribute("data-ink"), nodes:Array.from(g.querySelectorAll('*')), prev:[]
+  id:+g.dataset.kk, profile:g.dataset.profile, ink:g.getAttribute("data-ink"), nodes:Array.from(g.querySelectorAll('*')), prev:[]
  }))
 }
 function draw(scenes,time,pal,classic=false){
  for(const obj of scenes){
-  const now=frame(obj.id,time,obj.ink===null?pal:+obj.ink,classic)
+  const now=frame(obj.id,time,obj.ink===null?pal:+obj.ink,classic,obj.profile)
   let i=0
   for(const step of now){
    if(!step)continue
@@ -899,21 +984,27 @@ return {frame,art,bind,draw,names,modes,palettes}
 })()
 
 let kkScenes=[],kkPalette=0,kkLabel='auto'
-const readLook=hash=>hash.match(/^#komod-1(?:-(line|flat|spin|classic|solid))?(?:-(pair|lime|night|mono))?$/)
+const readLook=hash=>hash.match(/^#komod-1(?:-(line|flat|spin|classic|solid))?(?:-(soft|even|sharp|compact|compare))?(?:-(pair|lime|night|mono))?$/)
 const motionIndex=hash=>readLook(hash)?0:/^#komod-(10|[1-9])$/.test(hash)?Number(hash.slice(7))-1:-1
-let variant='solid',paired=false
+let variant='solid',paired=false,profile='sharp'
+const isContour=()=>single===0&&['line','spin','flat'].includes(variant)
+const comparePens=()=>isContour()&&profile==='compare'&&!paired
+const penFor=i=>comparePens()?(i===0?'soft':'sharp'):profile
 function loadLook(hash){
  const look=readLook(hash)
  variant=look?.[1]||'solid'
- paired=look?.[2]==='pair'
- if(look)kkPalette=({night:1,lime:2,mono:3})[look[2]]||0
+ paired=look?.[3]==='pair'
+ profile=look?.[2]||'sharp'
+ if(profile==='compare'&&paired)profile='sharp'
+ if(look)kkPalette=({night:1,lime:2,mono:3})[look[3]]||0
 }
 loadLook(location.hash)
 function setLook(){
  if(mode==='komod'&&single===0){
   const sub=variant==='solid'?'':'-'+variant
+  const pen=isContour()&&profile!=='sharp'?'-'+profile:''
   const hue=paired?'-pair':['','-night','-lime','-mono'][kkPalette]
-  history.replaceState(null,'','#komod-1'+sub+hue)
+  history.replaceState(null,'','#komod-1'+sub+pen+hue)
  }
  show()
 }
@@ -930,7 +1021,8 @@ function shelfSheet(save=false,still=false){
 }
 function kkSheet(save=false,still=false){
  const large=single>=0
- const dual=large&&single===0&&paired
+ const compare=comparePens()
+ const dual=single===0&&(paired||compare)
  const chosen=dual?[0,0]:large?[single]:KK.names.map((n,i)=>i)
  const bg=negative?'#000':'#FFF',fg=negative?'#FFF':'#000',line=negative?'#333':'#E1E1E6'
  const simple=kkLabel==='icon'
@@ -945,18 +1037,19 @@ function kkSheet(save=false,still=false){
  chosen.forEach((id,i)=>{
   const x=cw*(i%cols),y=rh*Math.floor(i/cols)
   const logo=marks[i],number=String(id+1).padStart(2,'0')
-  const label=number+' · '+KK.names[id]
-  const action=dual?(i===0?'Открыть синий':'Открыть лайм'):(large?'Свернуть ':'Увеличить ')+label
+  const label=compare?(i?'Три толщины':'Скругления'):number+' · '+KK.names[id]
+  const action=compare?(i?'Открыть новые грани':'Открыть прежний контур'):dual?(i===0?'Открыть синий':'Открыть лайм'):(large?'Свернуть ':'Увеличить ')+label
   const click=save?'':' class="brand" role="button" tabindex="0" aria-label="'+action+'"'
   const hit=save?'':'<rect x="1" y="1" width="'+(cw-2)+'" height="'+(rh-2)+'" class="hit" fill="transparent"/>'
-  const ink=dual?i*2:kkPalette
-  const markup=KK.art(id,save&&!still?0:t,ink,save&&!still,inkStyle())
+  const ink=paired&&dual?i*2:kkPalette
+  const drawing=penFor(i)
+  const markup=KK.art(id,save&&!still?0:t,ink,save&&!still,inkStyle(),drawing)
   const iconScale=simple?1:.74
   const sx=simple?(cw-120)/2:21
   const sy=simple?(large?0:16):(rh-120*iconScale)/2
   const stack=kkLabel==='КОД / КОМОД'||kkLabel==='auto'&&KK.modes[id]==='КОД / КОМОД'
   const lettering=large||simple?logo.mark:'<g transform="'+(stack?'translate(151 43) scale(.81) translate(-151 -60)':'translate(0 -16)')+'">'+logo.mark+'</g>'
-  out+='<g transform="translate('+x+' '+y+')"'+click+'><title>'+label+'</title>'+hit+'<g transform="translate('+sx+' '+sy+') scale('+iconScale+')"><g data-kk="'+id+'" data-ink="'+ink+'">'+markup+'</g>'+lettering+'</g>'
+  out+='<g transform="translate('+x+' '+y+')"'+click+'><title>'+label+'</title>'+hit+'<g transform="translate('+sx+' '+sy+') scale('+iconScale+')"><g data-kk="'+id+'" data-ink="'+ink+'" data-profile="'+drawing+'">'+markup+'</g>'+lettering+'</g>'
   if(!large)out+='<text x="'+(simple?cw/2:sx+151*iconScale)+'" y="'+(simple?161:98)+'" fill="'+(negative?'#bbb':'#515460')+'" font-family="Arial,Helvetica,sans-serif" text-anchor="'+(simple?'middle':'start')+'" font-size="'+(simple?13.8:15.2)+'">'+label+'</text>'
   out+='</g>'
  })
@@ -979,6 +1072,8 @@ function kkSetup(host){
   el('kkName').textContent=single>=0?KK.names[single]:''
   el('kkVariant').hidden=single!==0
   el('kkVariant').value=variant
+  el('kkPen').hidden=!isContour()
+  el('kkPen').value=profile
   el('kkPair').hidden=single!==0
   el('kkPair').setAttribute('aria-pressed',String(paired))
   el('kkPair').textContent=paired?'Один цвет':'Сравнить цвета'
@@ -988,7 +1083,7 @@ function kkSetup(host){
  setTimer()
 }
 function changeLook(i){
- paired=false;variant='solid'
+ paired=false;variant='solid';profile='sharp'
  if(i===0){t=0;prior=performance.now()}
  single=i
  history.replaceState(null,'',i<0?'#komod':'#komod-'+(i+1))
@@ -999,10 +1094,10 @@ function changeLook(i){
 const numberSheet=[["ШКАФ 1:1","Как на экране, так и дома"],["ШАГ 32","Шаг 32 мм в мебельной системе"],["+1 М²","Больше свободного места дома"],["КОМОД 303","Три ящика с каждой стороны, без ручек"],["ПОЛКИ 2×2","Четыре ячейки для начала"],["3 ОСИ","Ширина, высота и глубина"],["0 ЛИШНЕГО","Только нужные вам секции"],["В 4 РУКИ","Вы проектируете, мы делаем"],["СТЫК 90°","Прямой угол как фирменная деталь"],["КОД 001","У каждого проекта свой номер"]]
 const dotSheet=["место.есть","дом.впору","такт.дизайн","паз.дизайн","код.формы","ритм.линий","по.полкам","ваша.ниша","код.комод","код.мебели"]
 const notes=new Map(numberSheet)
-const ranking=[["LINROC","Linroc"],["KOD_KOMOD","KOD-KOMOD"],["NUMI_RUMI","NUMI-RUMI"],["GIGROCK","Gigrock"],["BLACKRAFT"],["KUB-343","KUB-343-sign"],["GERAFANERA"],["ARTROC","Artroc"],["POLKI_S-IGOLKI","POLKI-S-IGOLKI"],["RUCHKI_SHTUCHKI","RUCHKI-SHTUCHKI"],["GERASIMOV-STUDIO"],["GERASIMOV"],["GERASIMOV-MEBEL"],["REFIT"],["DEFIT"]]
+const ranking=[["LINROC","Linroc"],["KOD_KOMOD","KOD-KOMOD"],["NUMI_RUMI","NUMI-RUMI"],["GIGROC","Gigroc"],["BLACKRAFT"],["KUB-343","KUB-343-sign"],["GERAFANERA"],["ARTROC","Artroc"],["POLKI_S-IGOLKI","POLKI-S-IGOLKI"],["RUCHKI_SHTUCHKI","RUCHKI-SHTUCHKI"],["GERASIMOV-STUDIO"],["GERASIMOV"],["GERASIMOV-MEBEL"],["REFIT"],["DEFIT"]]
 const presets={
  digits:numberSheet.map(r=>r[0]),dots:dotSheet,
- trio:['linroc','Linroc','gigrock','Gigrock','artroc','Artroc'],
+ trio:['linroc','Linroc','gigroc','Gigroc','artroc','Artroc'],
  rank:ranking.flat(),
  rhyme:[...ranking[1],...ranking[8],...ranking[9]],
  ruchki:ranking[9],nums:['KUB-343','KUB-343-sign'],
@@ -1013,7 +1108,7 @@ function modeOf(hash){
  if(hash==='#polkam')return 'polkam'
  if(hash==="#komod"||motionIndex(hash)>=0)return "komod"
  const key=hash.replace(/^#/,'')
- if(['LINROCK~GEEKROCK~ARTROCK','Linrock~Geekrock~Artrock'].includes(key))return 'trio'
+ if(['LINROCK~GEEKROCK~ARTROCK','Linrock~Geekrock~Artrock','linroc~Linroc~gigrock~Gigrock~artroc~Artroc'].includes(key))return 'trio'
  if(!key || key===original || key.startsWith(original.slice(0,original.indexOf('~GERASIMOV-MEBEL'))+'~NUMI_RUMI~NUMI-RUMI~GERASIMOV-MEBEL~GERASIMOV-STUDIO~GERASIMOV~'))return 'rank'
  return Object.keys(presets).find(k=>k===key||presets[k].join('~')===key)||''
 }
@@ -1028,7 +1123,7 @@ function namesFromUrl(fragment){
   if(Object.hasOwn(specials,raw)){chosen.push(specials[raw]);continue}
   let v=raw.slice(0,32).replace(/-/g,' ').trim()
   if(/^[a-zA-Z ]+$/.test(v)){
-   const fixed={Gigroc:'Gigrock',gigroc:'gigrock',GIGROC:'GIGROCK',Geekrock:'Gigrock',GEEKROCK:'GIGROCK',Linrock:'Linroc',LINROCK:'LINROC',Artrock:'Artroc',ARTROCK:'ARTROC'}
+   const fixed={Gigrock:'Gigroc',gigrock:'gigroc',GIGROCK:'GIGROC',Geekrock:'Gigroc',geekrock:'gigroc',GEEKROCK:'GIGROC',Linrock:'Linroc',LINROCK:'LINROC',Artrock:'Artroc',ARTROCK:'ARTROC'}
    if(Object.hasOwn(fixed,v))v=fixed[v]
    chosen.push(Array.from(v).every(c=>'LlnirocGgAtak'.includes(c))?v:v.toUpperCase())
   }
@@ -1102,7 +1197,7 @@ const host=el('sheet')
  kkSetup(host)
  const shelf=mode==='polkam'
  host.classList.toggle('shelf',shelf)
- host.classList.toggle('pair',mode==='komod'&&single===0&&paired)
+ host.classList.toggle('pair',mode==='komod'&&single===0&&(paired||comparePens()))
  if(shelf){
   el('save').textContent='SVG с анимацией'
   document.querySelector('header span').textContent='по.полкам'
@@ -1114,10 +1209,12 @@ const host=el('sheet')
  panelNodes=Array.from(host.querySelectorAll('[data-panel]'))
  el('back').hidden=single<0
  el('hint').textContent=single<0?'Нажми на логотип, чтобы увеличить':'Нажми на логотип, чтобы вернуться'
+ el('hint').classList.toggle('split',comparePens())
+ if(comparePens())el('hint').textContent=kkLabel==='icon'?'Слева — до, справа — после':'Сверху — до, снизу — после'
  if(shelf)el('hint').textContent='Точка становится полкой'
  if(mode==='komod'&&single===0&&paired)el('hint').textContent='Нажми на цвет, чтобы открыть его отдельно'
  host.querySelectorAll('g.brand').forEach((g,i)=>{
-   function zoom(){if(mode==='komod'&&single===0&&paired){kkPalette=i*2;paired=false;return setLook()}if(single<0){previousY=window.scrollY;if(mode==='komod')return changeLook(i);single=i;show();window.scrollTo(0,0)}else leaveZoom()}
+   function zoom(){if(comparePens()){profile=penFor(i);return setLook()}if(mode==='komod'&&single===0&&paired){kkPalette=i*2;paired=false;return setLook()}if(single<0){previousY=window.scrollY;if(mode==='komod')return changeLook(i);single=i;show();window.scrollTo(0,0)}else leaveZoom()}
    g.onclick=zoom
    g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom()}}
  })
@@ -1156,7 +1253,7 @@ function saveFile(art,name){
  link.href=URL.createObjectURL(blob);link.download=name+'.svg'
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
-const kkFile=()=> 'KOD-KOMOD-'+(single<0?'all':String(single+1).padStart(2,'0'))+(single===0?'-'+variant:'')+(paired?'-pair':['-blue','-night','-lime','-mono'][kkPalette])
+const kkFile=()=> 'KOD-KOMOD-'+(single<0?'all':String(single+1).padStart(2,'0'))+(single===0?'-'+variant:'')+(isContour()?'-'+profile:'')+(paired?'-pair':['-blue','-night','-lime','-mono'][kkPalette])
 el('save').onclick=()=>{
  if(mode==='polkam')return saveFile(shelfSheet(true),'Po-polkam')
  if(mode==='komod')return saveFile(kkSheet(true),kkFile()+'-loop')
@@ -1168,8 +1265,9 @@ el('kkType').onchange=e=>{kkLabel=e.target.value;show()}
 el('kkPrev').onclick=()=>changeLook((single+9)%10)
 el('kkNext').onclick=()=>changeLook((single+1)%10)
 document.querySelectorAll('[data-palette]').forEach(b=>b.onclick=()=>{kkPalette=+b.dataset.palette;paired=false;setLook()})
-el('kkVariant').onchange=e=>{variant=e.target.value;setLook()}
-el('kkPair').onclick=()=>{paired=!paired;setLook()}
+el('kkVariant').onchange=e=>{variant=e.target.value;if(!isContour())profile='sharp';setLook()}
+el('kkPen').onchange=e=>{profile=e.target.value;if(profile==='compare')paired=false;setLook()}
+el('kkPair').onclick=()=>{paired=!paired;if(paired&&profile==='compare')profile='sharp';setLook()}
 window.onhashchange=()=>{
  const prev=mode;mode=modeOf(location.hash);loadLook(location.hash)
  if(['polkam','dots'].includes(mode)||['polkam','dots'].includes(prev))negative=['polkam','dots'].includes(mode)
