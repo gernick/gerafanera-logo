@@ -160,13 +160,13 @@ body.negative:has(#sheet.shelf){--bg:#000;background:#000}
 </select>
 <a hidden id="codeNav" href="#code">Код и кот</a><a hidden id="avaNav" href="#avatars">Аватарки</a>
 <a id="rankView" hidden href="#nine">9 на листе</a>
-<a hidden id="oldType" href="#lin"></a><select id="cabSpelling" aria-label="Написание Дефитс" hidden><option value="defitts">defitts</option><option value="defits">defits</option></select><button id="typeSwitch" hidden></button><button id="typePair" hidden></button>
+<a hidden id="oldType" href="#lin"></a><select id="cabSpelling" aria-label="Написание Дефитс" hidden><option value="defitts">defitts</option><option value="defits">defits</option></select><button id="typeSwitch" hidden></button><button id="linCase" hidden>Заглавная L</button><button id="typePair" hidden></button>
 <button id="typePrev" hidden aria-label="Предыдущий вариант">←</button><button id="typeNext" hidden aria-label="Следующий вариант">→</button><button id="back" hidden>Весь лист</button>
 <button id="play">Пауза</button><button id="invert" aria-pressed="false">Негатив</button>
 <button id="full">Во весь экран</button><button id="save">Скачать SVG</button>
 </nav>
 <div id="views" role="group" aria-label="Листы">
-<a href="#rank">Рейтинг</a><a href="#wardrobes">Шкафы · 01 / 02</a><a href="#komod">Код Комод</a><a href="#code">Код и кот</a><a href="#avatars">Аватарки</a><a id="oldAv" href="#avatars-old" hidden>Прежние варианты</a><a href="#digits">Цифры</a><a href="#dots">С точкой</a><a href="#polkam">по.полкам</a><a href="#trio">Три имени</a><a href="#rhyme">Рифмы</a><a href="#linroc">linroc · 6</a><a href="#numi-ru">Numi Rumi</a><a href="#gerasimov">Герасимов</a><a href="#nums">Куб 343</a>
+<a href="#rank">Рейтинг</a><a href="#wardrobes">Шкафы · 01 / 02</a><a href="#komod">Код Комод</a><a href="#code">Код и кот</a><a href="#avatars">Аватарки</a><a id="oldAv" href="#avatars-old" hidden>Прежние варианты</a><a href="#digits">Цифры</a><a href="#dots">С точкой</a><a href="#polkam">по.полкам</a><a href="#trio">Три имени</a><a href="#rhyme">Рифмы</a><a href="#linroc-cap">Linroc · 6</a><a href="#numi-ru">Numi Rumi</a><a href="#gerasimov">Герасимов</a><a href="#nums">Куб 343</a>
 <button type="button" id="withSymbol" hidden aria-pressed="false">Добавить знак</button>
 </div>
 <div id="kkTools" hidden>
@@ -440,8 +440,18 @@ const studies=[
   [675,'M675 485L507 562C469 510 432 490 366 490C264 490 190 563 190 666S264 842 366 842C432 842 480 812 507 770L675 847C614 952 508 1015 365 1015C152 1015 0 866 0 666S152 317 365 317C508 317 614 380 675 485Z',0]
  ]}
 ]
-function studyWord(i,fill){
- const {parts,k,skew=0}=studies[i]
+// Capital L and the optical space before i for each study.
+const initials=[
+ [598,'M0 61L160 0V848H598V1000H0Z',62],
+ [611,'M0 60L127 0V876H611L552 1000H0Z',48],
+ [650,'M0 70L144 0V864H650L589 1000H0Z',39],
+ [641,'M0 91L156 0V754Q156 854 253 854H641V1000H243Q0 1000 0 760Z',-28],
+ [612,'M0 44L87 0V916H612L570 1000H0Z',66],
+ [669,'M0 87L189 0V825H669L589 1000H0Z',36]
+]
+function studyWord(i,fill,capital=false){
+ const {parts:original,k,skew=0}=studies[i]
+ const parts=capital?[initials[i],...original.slice(1)]:original
  let x=0,paths=''
  for(const [width,d,gap] of parts){paths+='<path transform="translate('+x+' 0)" d="'+d+'"/>';x+=width+gap}
  const shift=1000*Math.tan(skew*Math.PI/180)
@@ -452,7 +462,7 @@ Object.assign(kerning,{'ШК':129,'КА':45,'АФ':46,'ФЫ':91,'ГА':-44,'АР
 alpha['Ь']=[814,'M0 0H184V359H437C683 359 814 474 814 676S682 1000 437 1000H0ZM184 526V834H421C558 834 627 785 627 677C627 578 554 526 421 526Z']
 Object.assign(kerning,{'НУ':105,'УМ':72,'МИ':151,'ГЕ':141,'ЕР':151,'РА':49,'АС':64,'СИ':104,'ИМ':154,'СТ':47,'УД':-52,'ДИ':78,'ИО':121,'ЕБ':143,'БЕ':105,'ЕЛ':101,'ЛЬ':148})
 function word(name,fill='#000000',tracking=0){
- if(name.startsWith('linroc №'))return studyWord(Number(name.slice(8,10))-1,fill)
+ if(/^linroc №/i.test(name))return studyWord(Number(name.slice(8,10))-1,fill,name.startsWith('L'))
  if(name.includes('.'))return quietWord(name,fill)
  if(name.endsWith(' · Семь в кубе'))return word('КУБ 343',fill)
  if(name.includes(' · '))return linrocCut(name,fill)
@@ -1441,7 +1451,7 @@ function cabinetSheet(download=false){
 const linSet=StudioWord.studies.map(({name},i)=>'linroc №'+String(i+1).padStart(2,'0')+' · '+name)
 const gerLabels=[['ГЕРАСИМОВ','ГЕРАСИМОВ СТУДИО','ГЕРАСИМОВ МЕБЕЛЬ'],['GERASIMOV','GERASIMOV STUDIO','GERASIMOV MEBEL']]
 function typeRoute(hash){
- return hash.match(/^#(wardrobes)(?:-(gerasimov|artroc|gigroc|defitts|defits))?(?:-(10|[1-9]))?$/)||hash.match(/^#(linroc|numi-ru|gerasimov)(?:-([1-6])(-pair)?)?$/)
+ return hash.match(/^#(wardrobes)(?:-(gerasimov|artroc|gigroc|defitts|defits))?(?:-(10|[1-9]))?$/)||hash.match(/^#(linroc-cap|linroc|numi-ru|gerasimov)(?:-([1-6])(-pair)?)?$/)
 }
 const typeIndex=hash=>{
  const m=typeRoute(hash)
@@ -1451,10 +1461,10 @@ const typeIndex=hash=>{
  }
  return m&&m[2]&&Number(m[2])<=presets[m[1]].length?Number(m[2])-1:-1
 }
-const isStudy=()=>['wardrobes','linroc','numi-ru','gerasimov'].includes(mode)
+const isStudy=()=>['wardrobes','linroc-cap','linroc','numi-ru','gerasimov'].includes(mode)
 let lettersOnly=false,compareOriginal=location.hash.endsWith('-pair'),gerLatin=false
 const presets={
- wardrobes:cabinetLabels(),linroc:linSet,'numi-ru':['NUMI / RUMI','НУМИ / РУМИ'],gerasimov:gerLabels[0],
+ wardrobes:cabinetLabels(),'linroc-cap':linSet.map(s=>'L'+s.slice(1)),linroc:linSet,'numi-ru':['NUMI / RUMI','НУМИ / РУМИ'],gerasimov:gerLabels[0],
  digits:numberSheet.map(r=>r[0]),dots:dotSheet,
  trio:['linroc','Linroc','gigroc','Gigroc','artroc','Artroc'],
  rank:ranking.flat(),nine:ranking.map(row=>row[0]),
@@ -1515,7 +1525,7 @@ function fullMotion(download){
 }
 function displaySheet(download=false){
  const one=narrow.matches&&!download
- const ger=mode==='gerasimov',lin=mode==='linroc'
+ const ger=mode==='gerasimov',lin=mode==='linroc'||mode==='linroc-cap'
  const pair=lin&&single>=0&&compareOriginal
  const large=single>=0&&!pair
  const textOnly=ger||lettersOnly
@@ -1530,7 +1540,7 @@ function displaySheet(download=false){
  const cw=ger?(one?620:1220):(large?width+46:lin?scale*width+74:scale*width+100)
  const rh=ger?(one?184:174):large?(textOnly?119:162):lin?(textOnly?150:202):172
  const W=Math.ceil(cw*cols),H=Math.ceil(arr.length/cols)*rh
- const base='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" aria-label="'+(lin?'linroc':ger?'Герасимов':'Нуми Руми')+'"><title>'+arr.join(' · ')+'</title>'
+ const base='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" aria-label="'+(lin?names[0].split(' ')[0]:ger?'Герасимов':'Нуми Руми')+'"><title>'+arr.join(' · ')+'</title>'
  const type=(str,x,y,size,color,extras='')=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" font-family="Arial,Helvetica,sans-serif" font-size="'+size+'" '+extras+'>'+str+'</text>'
  let body=textOnly?'':fullMotion(download)
  if(!download||!large||ger)body+='<rect width="100%" height="100%" fill="'+paper+'"/>'
@@ -1735,7 +1745,7 @@ const host=el('sheet')
  el('rankView').href=mode==='nine'?'#rank':'#nine'
  el('rankView').textContent=mode==='nine'?'Все начертания':narrow.matches?'По одному':'9 на листе'
  el('views').hidden=single>=0
- document.querySelectorAll('#views a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+(coding?'code':mode==='nine'?'rank':mode)?'page':'false'))
+ document.querySelectorAll('#views a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+(coding?'code':mode==='nine'?'rank':mode==='linroc'?'linroc-cap':mode)?'page':'false'))
  document.querySelector('header span').textContent=mode==='dots'&&!withSymbol?'Словесный знак':single<0&&['digits','rank','nine'].includes(mode)?(mode==='digits'?numberSheet.length:ranking.length)+' названий · Весь цикл':'Весь цикл'
  kkSetup(host)
  const shelf=mode==='polkam'
@@ -1746,14 +1756,14 @@ const host=el('sheet')
   document.querySelector('header span').textContent='по.полкам'
  }
  if(ava)document.querySelector('header span').textContent='Аватарки · 1080 × 1080'
- const study=isStudy(),cab=mode==='wardrobes', ger=mode==='gerasimov', lin=mode==='linroc'
+ const study=isStudy(),cab=mode==='wardrobes', ger=mode==='gerasimov', lin=mode==='linroc'||mode==='linroc-cap'
  host.classList.toggle('lettering',study)
  host.classList.toggle('compactSet',mode==='numi-ru'||lin&&single>=0&&compareOriginal)
  const ref=el('oldType')
  const activeName=single>=0?names[single]||'':''
  host.classList.toggle('cabinetGrid',cab)
  const go=cab?['gerasimov','Шапки сайта']:ger?['wardrobes','Шкафы · 01 / 02']:lin&&single<0?['lin','Ранние версии']:mode==='numi-ru'&&single<0?['numi','Другие компоновки']:
- mode==='lin'||!study&&/^linroc/i.test(activeName)?['linroc','6 строчных']:
+ mode==='lin'||!study&&/^linroc/i.test(activeName)?['linroc-cap','6 начертаний']:
  mode==='numi'||!study&&/^numi/i.test(activeName)?['numi-ru','НУМИ РУМИ']:
  !study&&/^gerasimov/i.test(activeName)?['gerasimov','Три шапки сайта']:null
  ref.hidden=!go
@@ -1762,9 +1772,11 @@ const host=el('sheet')
  el('cabSpelling').hidden=!cab||single>=0&&single<8
  el('cabSpelling').value=oneT?'defits':'defitts'
  el('typeSwitch').hidden=!study
+ el('linCase').hidden=!lin
+ el('linCase').textContent=mode==='linroc'?'Заглавная L':'Строчная l'
  el('typePair').hidden=!lin||single<0
  if(study){
-  document.querySelector('header span').textContent=cab?(single<0?'Шкафы · 5 названий':activeName):ger?'Шапка сайта':single>=0?activeName:lin?'linroc · 6 начертаний':'NUMI RUMI · НУМИ РУМИ'
+  document.querySelector('header span').textContent=cab?(single<0?'Шкафы · 5 названий':activeName):ger?'Шапка сайта':single>=0?activeName:lin?names[0].split(' ')[0]+' · 6 начертаний':'NUMI RUMI · НУМИ РУМИ'
   el('typeSwitch').textContent=cab?(monoCab?'Синий акцент':'Монохром'):ger?(gerLatin?'Кириллица':'Латиница'):lettersOnly?'Со знаком':'Без знака'
   el('typePair').textContent=compareOriginal?'Только новый':'Сравнить с Linroc'
   el('save').textContent=onlyWords?'Скачать SVG':'SVG с анимацией'
@@ -1835,6 +1847,10 @@ el('typeSwitch').onclick=()=>{
  else if(mode==='gerasimov'){gerLatin=!gerLatin;names=gerLabels[Number(gerLatin)]}
  else lettersOnly=!lettersOnly
  show()
+}
+el('linCase').onclick=()=>{
+ mode=mode==='linroc'?'linroc-cap':'linroc'
+ names=presets[mode];typeURL(single);show()
 }
 el('typePair').onclick=()=>{compareOriginal=!compareOriginal;typeURL(single);show()}
 function leaveZoom(){if(isStudy()){compareOriginal=false;typeURL(-1)}if(mode==='komod')return changeLook(-1);single=-1;show();window.scrollTo(0,previousY)}
