@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Сравнение названий · GERA</title>
+<style>
+*{box-sizing:border-box}html{font:16px Arial,Helvetica,sans-serif}body{margin:0;background:#fff;color:#050506;--edge:#dedee4;--fg:#050506;--bg:#fff;--muted:#53545d}body.negative{background:#221f20;color:#fff;--edge:#4d4a4c;--bg:#221f20;--fg:#fff;--muted:#d0cdd0}
+main{max-width:1600px;margin:auto;min-height:100svh;display:flex;flex-direction:column;padding:0 2vw}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--edge)}
+a,button{font:inherit;color:inherit;background:transparent;text-decoration:none;cursor:pointer;border:1px solid var(--edge);font-size:.875rem;line-height:1.1;border-radius:7px;padding:10px 14px;min-height:38px}
+a:hover,button:hover,button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+button:focus-visible,a:focus-visible,input:focus-visible,g:focus-visible{outline:2px solid #587dff;outline-offset:1px}
+header{display:flex;align-items:center;gap:14px;flex:1 0 auto;margin-right:6px}
+header a{font-weight:700;letter-spacing:.12em;font-size:1rem;border:0;padding:10px 3px}
+header span{font-size:.875rem;color:var(--muted);border-left:1px solid var(--edge);padding-left:14px}
+#play{background:var(--fg);color:var(--bg);min-width:92px}
+#sheet{flex:1;display:grid;place-items:center;margin-block:6px;min-height:0}
+#sheet svg{width:100%;height:auto;display:block;max-height:calc(100svh - 140px)}
+#sheet .brand{cursor:zoom-in}
+#sheet.single .brand{cursor:zoom-out}
+#sheet .brand:hover .hit{stroke:var(--edge);stroke-width:1.5px}
+footer{display:flex;gap:16px;align-items:center;border-top:1px solid var(--edge);padding:10px 0 14px;color:var(--muted);font-size:.875rem}
+output{font-variant-numeric:tabular-nums;white-space:nowrap}input{flex:1;min-width:0;margin:0;height:28px;accent-color:#0000f5;cursor:pointer}body.negative input{accent-color:#abbfff}
+[hidden]{display:none!important}
+@media(max-width:720px){main{padding:0 10px}nav{gap:5px;padding:7px 0}header{flex-basis:100%}button{font-size:.875rem;padding:8px 10px}#play{min-width:80px}footer{gap:10px;flex-wrap:wrap}footer span{display:none}#sheet svg{max-height:calc(100svh - 154px)}#sheet{align-content:center}#full{display:none}}
+@media(max-width:480px) and (orientation:portrait){#sheet svg{max-height:none}}
+@media(max-height:520px) and (orientation:landscape){nav{padding-block:3px}nav button{min-height:32px;padding:6px 9px}header span,footer{display:none}#sheet{margin:0}#sheet svg{max-height:calc(100svh - 50px)}}
+</style></head>
+<body><main>
+<nav aria-label="Просмотр"><header><a href="../" title="Конструктор логотипа">GERA</a><span>Весь цикл</span></header>
+<button id="back" hidden>Весь лист</button>
+<button id="play">Пауза</button><button id="invert" aria-pressed="false">Негатив</button>
+<button id="full">Во весь экран</button><button id="save">Скачать SVG</button>
+</nav>
+<div id="sheet"></div>
+<footer><span id="hint">Нажми на логотип, чтобы увеличить</span>
+<input id="time" type="range" min="0" max="12000" step="10" value="0" aria-label="Момент анимации">
+<output id="readout">0,0 / 12 с</output></footer>
+</main>
+<script>
+const StudioWord=(()=>{
+const alpha={
+G:[989,'M967 266L807 352C747 231 645 156 501 156C312 156 186 304 186 500C186 700 314 844 511 844C650 844 764 774 799 632H498V470H989V531C989 813 792 1017 507 1017C212 1017 0 796 0 500C0 207 216 -17 503 -17C718 -17 886 90 967 266Z'],
+E:[686,'M0 0H678V168H182V410H633V577H182V832H686V1000H0Z'],
+R:[845,'M0 0H438C652 0 787 128 787 324C787 476 704 589 571 632L845 1000H619L368 651H184V1000H0ZM184 166V490H423C531 490 599 431 599 326C599 224 533 166 423 166Z'],
+A:[986,'M0 1000L394 0H592L986 1000H786L704 780H277L195 1000ZM337 618H644L491 206Z'],
+F:[678,'M0 0H678V171H184V432H631V602H184V1000H0Z'],
+N:[857,'M0 1000V0H171L677 690V0H857V1000H687L180 309V1000Z']
+}
+const gap=[129,151,49,95,17,94,155,152,49,0]
+
+Object.assign(alpha,{
+ B:[796,'M0 0H428C641 0 757 107 757 263C757 367 702 438 625 473C734 502 796 594 796 710C796 897 660 1000 452 1000H0ZM182 162V407H413C511 407 571 364 571 284C571 207 516 162 414 162ZM182 563V838H437C542 838 605 791 605 699C605 615 544 563 431 563Z'],
+ C:[959,'M953 286L792 367C746 235 640 156 502 156C317 156 186 302 186 500C186 698 317 844 502 844C647 844 751 762 798 623L959 704C892 896 730 1017 502 1017C218 1017 0 796 0 500C0 204 218 -17 502 -17C720 -17 887 102 953 286Z'],
+ D:[914,'M0 0H375C687 0 914 204 914 500C914 795 688 1000 375 1000H0ZM184 170V830H367C585 830 726 696 726 500C726 304 585 170 367 170Z'],
+ H:[836,'M0 0H184V409H652V0H836V1000H652V581H184V1000H0Z'],
+ I:[184,'M0 0H184V1000H0Z'],
+ J:[714,'M530 0H714V651C714 881 577 1017 348 1017C154 1017 21 907 0 718L173 677C188 787 243 845 345 845C469 845 530 770 530 642Z'],
+ K:[882,'M0 0H184V452L635 0H870L449 431L882 1000H655L321 558L184 696V1000H0Z'],
+ L:[677,'M0 0H184V829H677V1000H0Z'],
+ M:[1060,'M0 1000V0H193L530 596L867 0H1060V1000H878V327L588 836H472L182 327V1000Z'],
+ O:[1014,'M507 -17C797 -17 1014 206 1014 500C1014 794 797 1017 507 1017C217 1017 0 794 0 500C0 206 217 -17 507 -17ZM507 156C316 156 186 305 186 500C186 695 316 844 507 844C698 844 828 695 828 500C828 305 698 156 507 156Z'],
+ P:[787,'M0 0H435C651 0 787 129 787 329C787 530 651 659 435 659H184V1000H0ZM184 166V493H419C531 493 599 432 599 329C599 226 530 166 419 166Z'],
+ S:[799,'M781 240L612 290C588 196 511 145 399 145C285 145 214 194 214 269C214 344 272 372 392 398L485 419C694 465 799 544 799 711C799 899 637 1017 408 1017C191 1017 39 918 0 729L173 681C198 796 286 854 414 854C536 854 613 805 613 724C613 650 553 615 435 589L331 566C142 525 29 449 29 279C29 106 179 -17 400 -17C604 -17 736 74 781 240Z'],
+ T:[835,'M0 0H835V171H510V1000H325V171H0Z'],
+ U:[860,'M0 0H184V586C184 751 277 844 430 844C583 844 676 751 676 586V0H860V593C860 857 696 1017 430 1017C164 1017 0 857 0 593Z'],
+ V:[975,'M0 0H201L490 775L777 0H975L585 1000H390Z'],
+ W:[1420,'M0 0H195L398 736L616 0H805L1023 736L1227 0H1420L1126 1000H932L710 261L488 1000H294Z'],
+ X:[921,'M13 0H236L463 346L692 0H907L573 485L921 1000H700L457 634L215 1000H0L349 489Z'],
+ Y:[945,'M0 0H214L475 424L735 0H945L565 600V1000H380V600Z'],
+ Z:[810,'M13 0H798V152L251 832H810V1000H0V846L544 168H13Z'],
+ '-':[492,'M0 440H492V595H0Z'],' ':[416,'']
+})
+alpha.Q=[1042,alpha.O[1]+'M586 646H785L1042 1000H838Z']
+const kerning={GE:129,ER:151,RA:49,AF:95,FA:17,AN:94,NE:155,BL:128,LA:23,AC:54,CK:115,KR:100,FT:60,AR:98,LI:112,IN:158,NR:155,RO:65,OC:75,GI:130,IG:118,GR:130,RE:108,EF:146,FI:110,IT:85,DE:122,CU:104,UB:151,BI:134,IX:78,KV:2,VI:80,IK:158,EP:150,PK:119,KO:31,NU:157,UM:150,MI:152,IR:155,RU:104,AS:63,SI:104,IM:154,MO:123,OV:26,ME:154,EB:145,EL:149,ST:51,TU:83,UD:151,IO:121,AV:-50,VA:-49,AT:-43,TA:-45,TR:85,RT:36,KE:92,VE:77,DI:126,LT:-34}
+function gapFor(a,b){
+ if(!b||a===' '||b===' ')return 0
+ if(a==='-'||b==='-')return 90
+ return kerning[a+b]??(151-(/[OQCD]/.test(a)?33:0)-(/[OCGQS]/.test(b)?33:0)-(/[ATVWX]/.test(a)?40:0)-(/[ATVWX]/.test(b)?36:0))
+}
+const roundGlyphs={
+ L:[555,'M0 50L166 0V838H555V1000H0Z'],
+ i:[163,'M0 426L163 374V1000H0Z'],
+ n:[548,'M0 377L160 400V433Q210 397 279 397C432 397 548 520 548 673V1000H386V673C386 608 338 559 274 559C210 559 161 607 161 673V1000H0Z'],
+ r:[350,'M0 1000V730C0 533 151 378 350 378V540C242 540 162 621 162 730V1000Z'],
+ o:[622,'M311 379A311 311 0 1 1 311 1001A311 311 0 1 1 311 379ZM311 543A147 147 0 1 0 311 837A147 147 0 1 0 311 543Z'],
+ c:[565,'M562 508A310 310 0 1 0 562 872L430 776A147 147 0 1 1 430 604Z'],
+ t:[356,'M0 202L162 150V395H329V554H162V710C162 796 218 838 307 838H356V1000H299C119 1000 0 891 0 710Z'],
+ A:[970,'M0 1000L382 38L576 0L970 1000H786L703 784H264L181 1000ZM326 625H641L484 213Z'],
+ G:[1000,'M906 197L776 296A337 337 0 1 0 826 574H506V411H993C999 445 1000 468 1000 500A500 500 0 1 1 906 197Z'],
+ g:[615,'M615 689V895C615 1085 484 1203 311 1203C195 1203 104 1154 43 1078L165 979C203 1025 257 1047 315 1047C393 1047 450 1002 457 936C412 971 360 990 302 990C134 990 0 858 0 688A307.5 307.5 0 1 1 615 689ZM307.5 544A145 145 0 1 0 307.5 834A145 145 0 1 0 307.5 544Z']
+}
+function roundBrand(name,fill){
+ const pairs={Li:43,in:86,nr:78,ro:-19,oc:31,Gi:69,ig:59,gr:72,Ar:40,rt:56,tr:63}
+ let x=0,paths=''
+ for(let i=0;i<name.length;i++){
+   const [w,d]=roundGlyphs[name[i]]
+   paths+='<path transform="translate('+x+' 0)" d="'+d+'"/>'
+   x+=w+(i===name.length-1?0:pairs[name.slice(i,i+2)]??61)
+ }
+ const h=name.includes('g')?34.4:36.5
+ return {width:151+x*.047+2,mark:'<g fill="'+fill+'" fill-rule="evenodd" transform="translate(151 '+h+') scale(.047)">'+paths+'</g>'}
+}
+function word(name,fill='#000000'){
+ if(/[a-z]/.test(name)&&Array.from(name).every(c=>Object.hasOwn(roundGlyphs,c)))return roundBrand(name,fill)
+ let x=0,paths=''
+ for(let i=0;i<name.length;i++){
+  const c=name[i],[w,d]=alpha[c]
+  if(d)paths+='<path transform="translate('+x+' 0)" d="'+d+'"/>'
+  x+=w+(name==='GERAFANERA'?gap[i]:gapFor(c,name[i+1]))
+ }
+ return {width:151+x*.047+2,mark:'<g fill="'+fill+'" fill-rule="evenodd" transform="translate(151 36.5) scale(.047)">'+paths+'</g>'}
+}
+const PI=Math.PI,cos=Math.cos,sin=Math.sin,rad=k=>k*PI/180,mix=(a,b,t)=>a+(b-a)*t,blend=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t))
+const smooth=(t,u,v)=>{let k=Math.max(0,Math.min(1,(t-u)/(v-u)));return k*k*(3-2*k)}
+const polygon=pts=>'M'+pts.map(p=>p.map(v=>+v.toFixed(2)).join(' ')).join('L')+'Z'
+const motion='gfLoop',opt={},once=false,ink='#FFFFFF',L='#CFDFFF',K='#0000F5'
+function collection(t,choice){
+ // Dimensions, depth, left section, shelf cut, accent limits, partitions, kitchen, lower gap, viewing angle.
+ const poses=[
+ [69,40,10,.52,.48,0,.58,.61,0,0,0,9],
+ [43,80,12,.51,1,0,1,1,0,0,0,12],
+ [82,59,8,.245,1,.63,1,1,1,1,0,7],
+ [85,25,10,.58,.48,0,1,1,0,0,0,9],
+ [53,60,12,0,1,0,.32,.66,0,0,0,12],
+ [51,48,15,0,1,0,.44,.91,0,0,1,14]
+ ]
+ const seq=['gfSide','gfTall','gfKitchen','gfMedia','gfDresser','gfNight']
+ const id=seq.indexOf(motion),step=(t/100)*6,cur=id>=0?id:Math.floor(step)%6
+ const part=step-Math.floor(step)
+ const u=id<0?smooth(part,.36,.94):0
+ const [w0,h0,dep,s0,ml,a0,a1,line,double,kitchen,voidLow,tilt]=blend(poses[cur],poses[(cur+1)%6],u)
+ const breathing=id>=0?(once?1-smooth(t,0,100):Math.pow(Math.sin(PI*t/100),2)):0
+ const w=w0*(opt.span??100)/100*(1+breathing*.13),h=h0*(opt.rise??100)/100*(1-.07*breathing)
+ const angle=opt.flat?0:rad(tilt+6*Math.sin(PI*u)+breathing*6)
+ const el=opt.flat?0:rad(12+4*Math.sin(PI*u))
+ const depth=dep*3.25,dx=Math.sin(angle)*depth,dy=Math.cos(angle)*depth*Math.sin(el)
+ const sx=Math.cos(angle),sy=Math.sin(angle)*Math.sin(el)
+ const fit=Math.min(1.06,53/Math.hypot((w*sx+dx)/2,(h+w*sy+dy)/2))
+ const mirror=opt.mirror?-1:1
+ const map=(x,y,z=0)=>[mirror*((x-w/2)*sx+(z-.5)*dx)*fit,((y-h/2)+(x-w/2)*sy-(z-.5)*dy)*fit]
+ const pts=[], gap=3.1
+ const add=(name,arr,c)=>pts.push({name,d:polygon(arr),c,stroke:'none',sw:0,show:true})
+ const face=(name,x,y,X,Y,c=ink,notch=false)=>{
+  X=Math.max(x,X);Y=Math.max(y,Y)
+  const m=(x+X)/2
+  const size=notch?Math.max(0,Math.min((X-x)*.16,(Y-y)*.29,4.35)):0
+  const q=choice==='notch'?size:0
+  const hole=notch?Array.from({length:9},(_,i)=>map(m+q*cos(i*PI/8),y+q*sin(i*PI/8))):[]
+  add(name,[map(x,Y),map(X,Y),map(X,y),...hole,map(x,y)],c)
+  if(notch&&choice==='circle')add(name+'pin',Array.from({length:16},(_,i)=>map(m+.72*size*cos(i*PI/8),.5*(y+Y)+.72*size*sin(i*PI/8))),K)
+ }
+ const s=s0*(1+((opt.bay??44)-44)/115)*w
+ const gr=gap*Math.min(1,s/7)
+ const sideInset=opt.flat?1:Math.min(1,2.25/Math.max(dx,.01)), lidInset=opt.flat?1:Math.min(1,2.1/Math.max(dy,.01))
+ add('lid',[map(0,0,lidInset),map(w,0,lidInset),map(w,0,1),map(0,0,1)],ink)
+ add('rightEdge',[map(w,1.45,sideInset),map(w,1.45,1),map(w,h,1),map(w,h,sideInset)],ink)
+ const leg=Math.min(1,(1-ml)*6),lastGap=Math.min(1,(1-a1)*6),g2=Math.min(1,(1-line)*6)
+ const leftW=Math.max(0,s-gr/2),r=s+gr/2
+ face('leftTop',0,0,leftW,h*ml-leg*gap*.5)
+ face('leftBase',0,h*ml+leg*gap*.5,leftW,h)
+ const half=r+(w-r)*.5
+ const end=w-(w-half+gap/2)*double
+ face('color',r,a0*h,end,a1*h-gap*.5*lastGap,L,true)
+ face('double',Math.min(w,end+gap*double),a0*h,w,a1*h-gap*.5*lastGap)
+ const y=a1*h+gap*.5*lastGap,bot=line*h-g2*gap*.5
+ face('mid',r,y,w,bot-(bot-y)*voidLow)
+ face('foot',r,line*h+g2*gap*.5,w,h)
+ face('sideLow',0,y,3.45*voidLow,h)
+ face('sideHigh',w-3.45*voidLow,y,w,h)
+ face('wallL',r,0,half-gap/2,kitchen*h*.326)
+ face('wallR',half+gap/2,0,w,kitchen*h*.326)
+ const counter=a0*h-gap*kitchen
+ face('worktop',r,counter-2.45*kitchen,w,counter)
+ const faucet=half+(w-half)*.22
+ face('tap',faucet,counter-10*kitchen,faucet+2.75*kitchen,counter)
+ face('spout',faucet-6*kitchen,counter-10*kitchen,faucet,counter-7.45*kitchen)
+ face('lip',faucet-6*kitchen,counter-8*kitchen,faucet-3.65*kitchen,counter-5*kitchen)
+ return pts
+}
+
+function furniture(t){return collection(((t+10)%12)/12*100,'notch')}
+function icon(t){return '<rect width="120" height="120" fill="'+K+'"/><g transform="translate(60 60) scale(.925)">'+furniture(t).map(o=>'<path d="'+o.d+'" fill="'+o.c+'"/>').join('')+'</g>'}
+return {word,icon,furniture,alpha}
+})();
+
+
+const el=id=>document.getElementById(id)
+const {word,furniture}=StudioWord
+const storedNames=['GERAFANERA','REGIS','DEFITS','MODFOLD','NISHARO','NUMIRUMI']
+function namesFromUrl(fragment){
+ let chosen=fragment.replace(/^#/,'').split('~').slice(0,20).map(v=>v.slice(0,32).replace(/-/g,' ').trim()).filter(v=>/^[a-zA-Z ]+$/.test(v)).map(v=>Array.from(v).every(c=>'LnirocGgAt'.includes(c))?v:v.toUpperCase())
+ return chosen.length?chosen:storedNames
+}
+let names=namesFromUrl(location.hash)
+let single=-1,negative=false,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,t=0,prior=performance.now(),parts=[],lastFrame=''
+function sheetMarkup(download=false){
+ const list=single===-1?names:[names[single]],fill=negative?'#FFFFFF':'#000000',paper=negative?'#221F20':'#FFFFFF',rule=negative?'#454143':'#E8E9EE'
+ const logos=list.map(n=>word(n,fill)),large=list.length===1
+ const cols=large?1:2
+ const cw=64+Math.ceil(.7*Math.max(...logos.map(l=>l.width))),rh=large?174:110
+ const W=cw*cols,H=Math.ceil(list.length/cols)*rh
+ let grid=''
+ for(let i=1;i<H/rh;i++)grid+='<path d="M32 '+i*rh+'h'+(W-64)+'" stroke="'+rule+'"/>'
+ logos.forEach((o,i)=>{
+ const x=cw*(i%cols),y=rh*Math.floor(i/cols),name=list[i]
+ const hit=download?'':'<rect class="hit" x="1" y="1" width="'+(cw-2)+'" height="'+(rh-2)+'" fill="transparent"/>'
+ const click=download?'':' class="brand" role="button" tabindex="0" aria-label="'+(large?'Свернуть ':'Увеличить ')+name+'" data-num="'+i+'"'
+ grid+='<g transform="translate('+x+' '+y+')"'+click+'><title>'+name+'</title>'+hit+'<g transform="translate(32 '+((rh-84)/2)+') scale(.7)"><use href="#motion" xlink:href="#motion"/>'+o.mark+'</g></g>'
+ })
+ const samples=download?Array.from({length:145},(_,i)=>furniture(i/12)):[]
+ const shapes=furniture(download?0:t).map((o,j)=>{
+ const a=download?'<animate attributeName="d" values="'+samples.map(r=>r[j].d).join(';')+'" dur="12s" repeatCount="indefinite"/>':''
+ return '<path d="'+o.d+'" fill="'+o.c+'">'+a+'</path>'
+ }).join('')
+ const group='<defs><g id="motion"><rect width="120" height="120" fill="#0000F5"/><g transform="translate(60 60) scale(.925)">'+shapes+'</g></g></defs>'
+ return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-label="Логотипы в движении"><title>'+list.join(' · ')+'</title>'+group+'<rect width="'+W+'" height="'+H+'" fill="'+paper+'"/>'+grid+'</svg>'
+}
+function show(){
+ const host=el('sheet')
+ host.innerHTML=sheetMarkup()
+ host.classList.toggle('single',single>=0)
+ parts=Array.from(host.querySelectorAll('#motion path'))
+ el('back').hidden=single<0
+ el('hint').textContent=single<0?'Нажми на логотип, чтобы увеличить':'Нажми на логотип, чтобы вернуться'
+ host.querySelectorAll('g.brand').forEach((g,i)=>{
+   function zoom(){single=single<0?i:-1;show()}
+   g.onclick=zoom
+   g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom()}}
+ })
+}
+function paint(){
+ let key=t.toFixed(2)
+ if(key===lastFrame)return
+ lastFrame=key
+ const paths=furniture(t)
+ paths.forEach((shape,i)=>{if(parts[i].getAttribute('d')!==shape.d)parts[i].setAttribute('d',shape.d)})
+ el('time').value=Math.round(t*1000)
+ el('readout').textContent=t.toFixed(1).replace('.',',')+' / 12 с'
+}
+function run(state){playing=state;el('play').textContent=playing?'Пауза':'Пуск';prior=performance.now()}
+el('play').onclick=()=>run(!playing)
+el('time').oninput=e=>{run(false);t=+e.target.value/1000;paint()}
+el('invert').onclick=e=>{negative=!negative;document.body.classList.toggle('negative',negative);e.currentTarget.setAttribute('aria-pressed',String(negative));show()}
+el('full').hidden=!document.fullscreenEnabled
+el('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{el('full').hidden=true}}
+document.onfullscreenchange=()=>{el('full').textContent=document.fullscreenElement?'Свернуть':'Во весь экран'}
+el('back').onclick=()=>{single=-1;show()}
+el('save').onclick=()=>{
+ const blob=new Blob([sheetMarkup(true)],{type:'image/svg+xml;charset=utf-8'})
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(blob);a.download=(single<0?'GERA-'+names.length:names[single].replaceAll(' ','-'))+'-Cycle.svg'
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+window.onhashchange=()=>{names=namesFromUrl(location.hash);single=-1;show()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&single>=0){single=-1;show()}if(e.code==='Space'&&e.target===document.body){e.preventDefault();run(!playing)}})
+function tick(now){if(playing){t=(t+Math.max(0,now-prior)/1000)%12;paint()}prior=now;requestAnimationFrame(tick)}
+show();run(playing);requestAnimationFrame(tick)
+</script>
+</body></html>
