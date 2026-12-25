@@ -28,6 +28,18 @@ output{font-variant-numeric:tabular-nums;white-space:nowrap}input{flex:1;min-wid
 @media(max-width:720px){main{padding:0 10px}nav{gap:5px;padding:7px 0}header{flex-basis:100%}button{font-size:.875rem;padding:8px 10px}#play{min-width:80px}footer{gap:10px;flex-wrap:wrap}footer span{display:none}#sheet svg{max-height:calc(100svh - 154px)}#sheet{align-content:center}#full{display:none}}
 @media(max-width:480px) and (orientation:portrait){#sheet svg{max-height:none}}
 @media(max-height:520px) and (orientation:landscape){nav{padding-block:3px}nav button{min-height:32px;padding:6px 9px}header span,footer{display:none}#sheet{margin:0}#sheet svg{max-height:calc(100svh - 50px)}}
+#views{display:flex;align-items:center;gap:5px;padding:9px 0;border-bottom:1px solid var(--edge);overflow-x:auto}
+#views a{border:0;display:inline-flex;align-items:center;white-space:nowrap;padding:7px 13px;min-height:32px}
+#views a[aria-current="page"]{background:#0000f5;color:#fff}
+#sheet.ranking:not(.single){width:100%;max-width:1220px;margin:auto;align-content:start;flex:0 auto}
+#sheet.ranking:not(.single) svg{max-height:none}
+#sheet:not(.ranking) svg,#sheet.single svg{max-height:calc(100svh - 201px)}
+main{max-width:1380px}
+footer{background:var(--bg);position:sticky;bottom:0}
+#views[hidden]{display:none!important}
+@media(max-width:690px){#views a{font-size:13px;padding:7px 9px}#views{gap:0}#sheet:not(.ranking):not(.single) svg{max-height:none}#sheet.ranking:not(.single){max-width:495px}}
+@media(max-height:520px) and (orientation:landscape){#sheet:not(.ranking) svg,#sheet.single svg{max-height:calc(100svh - 105px)}}
+:fullscreen #sheet.ranking:not(.single) svg{max-height:calc(100svh - 186px)}
 </style></head>
 <body><main>
 <nav aria-label="Просмотр"><header><a href="../" title="Конструктор логотипа">GERA</a><span>Весь цикл</span></header>
@@ -35,6 +47,9 @@ output{font-variant-numeric:tabular-nums;white-space:nowrap}input{flex:1;min-wid
 <button id="play">Пауза</button><button id="invert" aria-pressed="false">Негатив</button>
 <button id="full">Во весь экран</button><button id="save">Скачать SVG</button>
 </nav>
+<div id="views" role="group" aria-label="Листы">
+<a href="#rank">Рейтинг</a><a href="#rhyme">Рифмы</a><a href="#lin">Linroc</a><a href="#numi">Numi Rumi</a><a href="#nums">Куб 343</a>
+</div>
 <div id="sheet"></div>
 <footer><span id="hint">Нажми на логотип, чтобы увеличить</span>
 <input id="time" type="range" min="0" max="12000" step="10" value="0" aria-label="Момент анимации">
@@ -104,23 +119,77 @@ function roundBrand(name,fill){
  const h=name.includes('g')?28:30.625
  return {width:151+x*.05875+2,mark:'<g fill="'+fill+'" fill-rule="evenodd" transform="translate(151 '+h+') scale(.05875)">'+paths+'</g>'}
 }
-// The Cyrillic capitals in МЕРА share outlines with Latin M, E, P and A.
-Object.assign(alpha,{'М':alpha.M,'Е':alpha.E,'Р':alpha.P,'А':alpha.A,
- '1':[439,'M0 165L276 0H439V1000H254V210L0 355Z'],
- '0':[811,'M406 -17C665 -17 811 176 811 500C811 824 665 1017 406 1017C146 1017 0 824 0 500C0 176 146 -17 406 -17ZM406 151C260 151 187 278 187 500C187 722 260 849 406 849C551 849 624 722 624 500C624 278 551 151 406 151Z']})
-Object.assign(kerning,{'МЕ':154,'ЕР':148,'РА':-32,'10':121,'01':81})
-function word(name,fill='#000000'){
- if(name==='NUMI / RUMI'){
-  const top=word('NUMI',fill),bottom=word('RUMI',fill)
-  const row=(logo,dy)=>'<g transform="translate(151 '+dy+') scale('+((top.width-153)/(logo.width-153))+' 1) translate(-151 -60)">'+logo.mark+'</g>'
-  return {width:top.width,mark:row(top,31.5)+row(bottom,88.5)}
+// The Cyrillic set shares baseline and cap height with the Latin wordmarks.
+roundGlyphs.l=[175,'M0 52L166 0V1000H0Z']
+const specials={
+ 'linroc-modul':'linroc · Модуль','Linroc-fine':'Linroc · Контур','LINROC-wide':'LINROC · Панель',
+ 'NUMI_RUMI':'NUMI / RUMI','NUMI-RUMI':'NUMI RUMI',
+ 'KUB-343':'КУБ 343','KUB-343-sign':'КУБ 343 · Семь в кубе',
+ 'KOD_KOMOD':'КОД / КОМОД','KOD-KOMOD':'КОД КОМОД',
+ 'RUCHKI_SHTUCHKI':'РУЧКИ / ШТУЧКИ','RUCHKI-SHTUCHKI':'РУЧКИ ШТУЧКИ',
+ 'POLKI_S-IGOLKI':'ПОЛКИ / С ИГОЛКИ','POLKI-S-IGOLKI':'ПОЛКИ С ИГОЛКИ'
+}
+Object.assign(alpha,{'М':alpha.M,'Е':alpha.E,'Р':alpha.P,'А':alpha.A,'К':alpha.K,'Т':alpha.T,'С':alpha.C,'О':alpha.O,
+ 'Б':[814,'M0 0H730V167H184V377H442C684 377 814 487 814 687C814 882 684 1000 442 1000H0ZM184 540V837H426C560 837 626 790 626 687C626 592 563 540 426 540Z'],
+ 'У':[941,'M0 0H210L491 560L738 0H941L562 815Q478 1000 288 1000H147V831H271Q362 831 393 752Z'],
+ 'П':[836,'M0 1000V0H836V1000H650V172H186V1000Z'],
+ 'Л':[940,'M0 1000V831H35C160 831 178 770 196 488L226 0H940V1000H755V171H398L375 518C352 880 293 1000 50 1000Z'],
+ 'И':[857,'M0 1000V0H180V691L686 0H857V1000H677V309L171 1000Z'],
+ 'Д':[1080,'M0 837H95C170 746 202 561 209 308L220 0H948V837H1080V1190H910V1000H170V1190H0ZM300 837H764V166H389L380 352C372 541 357 716 300 837Z'],
+ 'Ч':[821,'M0 0H183V270C183 406 246 468 393 468C486 468 569 450 637 419V0H821V1000H637V584C564 613 467 638 357 638C116 638 0 532 0 296Z'],
+ 'Ш':[1274,'M0 0H183V829H546V0H728V829H1091V0H1274V1000H0Z'],
+ 'Г':[703,'M0 1000V0H703V170H184V1000Z'],
+ '3':[790,'M14 231C54 72 199 -17 394 -17C605 -17 746 93 746 258C746 355 694 431 602 469C719 500 784 587 784 707C784 890 621 1017 390 1017C182 1017 41 928 0 754L176 708C202 807 280 853 393 853C518 853 598 797 598 703C598 608 525 559 389 559H275V404H381C495 404 562 357 562 271C562 195 498 145 392 145C285 145 217 193 189 280Z'],
+ '4':[871,'M0 636L467 0H683V611H871V772H683V1000H504V772H0ZM202 611H504V201Z']
+})
+Object.assign(kerning,{'КУ':22,'УБ':53,'ПО':107,'ОЛ':43,'ЛО':102,'ОК':110,'34':47,'43':64,'РУ':45,'УЧ':67,'ЧК':143,'КИ':80,'ШТ':84,'ТУ':43,'КО':30,'ОД':46,'ОМ':116,'МО':112,'ЛК':144,'ИГ':154,'ГО':36})
+function linrocCut(kind,fill){
+ const parts={
+ 'linroc · Модуль':[
+  [152,'M0 48L152 0V1000H0Z',95],
+  [152,'M0 120L152 72V219L0 267ZM0 354L152 306V1000H0Z',94],
+  [716,'M0 1000V320H458Q716 320 716 577V1000H564V595Q564 461 427 461H152V1000Z',87],
+  [427,'M0 1000V574Q0 320 266 320H427L391 461H288Q152 461 152 598V1000Z',-24],
+  [741,'M303 309H438C646 309 741 407 741 614V706C741 911 646 1011 438 1011H303C95 1011 0 911 0 706V614C0 407 95 309 303 309ZM302 449Q152 449 152 612V708Q152 871 302 871H439Q589 871 589 708V612Q589 449 439 449Z',65],
+  [692,'M692 320L654 461H313Q152 461 152 617V703Q152 859 313 859H692L654 1000H293Q0 1000 0 716V604Q0 320 293 320Z',0]
+ ],
+ 'Linroc · Контур':[
+  [638,'M0 23L105 0V905H638V1000H0Z',85],
+  [143,'M71 8A71 71 0 1 1 71 150A71 71 0 1 1 71 8ZM21 294H122V1000H21Z',128],
+  [622,'M0 1000V294H99V411C150 327 234 278 343 278C518 278 622 391 622 572V1000H521V585C521 446 451 371 322 371C192 371 101 472 101 611V1000Z',146],
+  [349,'M0 294H98V465Q161 284 349 284V389C188 389 101 513 101 685V1000H0Z',31],
+  [738,'M369 278A369 369 0 1 1 369 1016A369 369 0 1 1 369 278ZM369 372C217 372 103 491 103 647C103 803 217 922 369 922C521 922 635 803 635 647C635 491 521 372 369 372Z',72],
+  [682,'M681 459L592 506C542 419 471 372 364 372C216 372 103 489 103 647C103 805 216 922 364 922C471 922 542 875 592 788L681 835C620 951 510 1016 364 1016C157 1016 0 855 0 647C0 439 157 278 364 278C510 278 620 343 681 459Z',0]
+ ],
+ 'LINROC · Панель':[
+  [891,'M0 0H197V817H948L863 1000H0Z',150],
+  [197,'M0 0H197V1000H0Z',184],
+  [1081,'M0 1000V0H190L887 717V0H1081V1000H898L194 279V1000Z',180],
+  [1024,'M0 0H655C893 0 1013 116 1013 320C1013 486 921 599 766 630L1053 1000H804L535 648H197V1000H0ZM197 176V472H638Q811 472 811 324Q811 176 638 176Z',98],
+  [1154,'M493 -15H661C991 -15 1154 176 1154 500S991 1015 661 1015H493C163 1015 0 824 0 500S163 -15 493 -15ZM493 166Q201 166 201 500Q201 834 493 834H661Q953 834 953 500Q953 166 661 166Z',104],
+  [1126,'M1121 339H914Q859 166 660 166H491Q201 166 201 500Q201 834 491 834H660Q861 834 915 661H1122Q1068 1015 655 1015H493Q0 1015 0 500Q0 -15 493 -15H655Q1067 -15 1121 339Z',0]
+ ]}[kind]
+ const k=kind.startsWith('LINROC')?.041:kind.startsWith('linroc')?.056:.055
+ let x=0,out=''
+ for(const [w,d,gap] of parts){out+='<path transform="translate('+x+' 0)" d="'+d+'"/>';x+=w+gap}
+ return {width:153+x*k,mark:'<g fill="'+fill+'" fill-rule="evenodd" transform="translate(151 '+(60-500*k)+') scale('+k+')">'+out+'</g>'}
+}
+function word(name,fill='#000000',tracking=0){
+ if(name.endsWith(' · Семь в кубе'))return word('КУБ 343',fill)
+ if(name.includes(' · '))return linrocCut(name,fill)
+ if(name.includes(' / ')){
+  const [a,b]=name.split(' / '),top=word(a,fill,a==='РУЧКИ'?121:0),bottom=word(b,fill,b==='ШТУЧКИ'?-12:0)
+  const num=a==='NUMI',ruch=a==='РУЧКИ',kod=a==='КОД'
+  const ww=num?top.width:ruch?(top.width+bottom.width)/2:Math.max(top.width,bottom.width)
+  const row=(logo,dy)=>'<g transform="translate(151 '+dy+') scale('+(num||ruch?(ww-153)/(logo.width-153):1)+' '+(kod?.89:1)+') translate(-151 -60)">'+logo.mark+'</g>'
+  return {width:ww,mark:row(top,kod?26.5:31.5)+row(bottom,kod?81.5:88.5)}
  }
  if(/[a-z]/.test(name)&&Array.from(name).every(c=>Object.hasOwn(roundGlyphs,c)))return roundBrand(name,fill)
  let x=0,paths=''
  for(let i=0;i<name.length;i++){
   const c=name[i],[w,d]=alpha[c]
   if(d)paths+='<path transform="translate('+x+' 0)" d="'+d+'"/>'
-  x+=w+(name==='GERAFANERA'?gap[i]:gapFor(c,name[i+1]))
+  x+=w+(name==='GERAFANERA'?gap[i]:gapFor(c,name[i+1])+(name[i+1]?tracking:0))
  }
  return {width:151+x*.047+2,mark:'<g fill="'+fill+'" fill-rule="evenodd" transform="translate(151 36.5) scale(.047)">'+paths+'</g>'}
 }
@@ -194,42 +263,91 @@ function collection(t,choice){
 
 function furniture(t){return collection(((t+10)%12)/12*100,'notch')}
 function icon(t){return '<rect width="120" height="120" fill="'+K+'"/><g transform="translate(60 60) scale(.925)">'+furniture(t).map(o=>'<path d="'+o.d+'" fill="'+o.c+'"/>').join('')+'</g>'}
-return {word,icon,furniture,alpha}
+return {word,icon,furniture,alpha,specials}
 })();
 
 
-const el=id=>document.getElementById(id)
-const {word,furniture}=StudioWord
-const storedNames=['GERAFANERA','REGIS','DEFITS','MODFOLD','NISHARO','NUMIRUMI']
-function namesFromUrl(fragment){
- const chosen=[]
- for(const raw of fragment.replace(/^#/,'').split('~').slice(0,20)){
-  if(raw==='NUMI_RUMI'){chosen.push('NUMI / RUMI');continue}
-  if(raw==='101-MERA'){chosen.push('101 МЕРА');continue}
-  let v=raw.slice(0,32).replace(/-/g,' ').trim()
-  if(/^[a-zA-Z ]+$/.test(v))chosen.push(Array.from(v).every(c=>'LnirocGgAt'.includes(c))?v:v.toUpperCase())
- }
- if(chosen.length===16 && chosen[13]==='NUMIRUMI' && chosen[14]==='GERASIMOV MEBEL' && chosen[15]==='GERASIMOV STUDIO'){
-  chosen.splice(14,0,'NUMI / RUMI','NUMI RUMI')
-  chosen.push('GERASIMOV','101 МЕРА')
- }
- return chosen.length?chosen:storedNames
+// Seven cut panels share a single reversible motion. The joints remain legible in a still.
+const slats=[
+ ['M24 20H55V36H24Z',-9,0],
+ ['M58 20H79L70 36H58Z',0,-7],
+ ['M82.5 20H101L91.6 36H73.3Z',6,-6],
+ ['M71.6 39H90L79 58H60.6Z',7,-3],
+ ['M40 61H59L53 71H40Z',-8,0],
+ ['M62.5 61H84V71H56.6Z',8,0],
+ ['M51.3 74H69.6L54.5 100H36.2Z',-5,8]
+]
+function shift7(t,i){
+ const phase=(t+4.7-i*.055)%6
+ return .5-.5*Math.cos(2*Math.PI*Math.min(1,phase/1.42))
 }
+function sevenSign(time,download){
+ const pieces=slats.map(([d,x,y],i)=>{
+  const m=shift7(time,i),xy=p=>(p*x).toFixed(3)+' '+(p*y).toFixed(3)
+  const a=download?'<animateTransform attributeName="transform" type="translate" values="'+Array.from({length:121},(_,j)=>xy(shift7(j/20,i))).join(';')+'" dur="6s" repeatCount="indefinite"/>':''
+  return '<path data-panel="'+i+'" d="'+d+'" transform="translate('+xy(m)+')">'+a+'</path>'
+ }).join('')
+ return '<g><rect width="120" height="120" rx="24" fill="#B3FF91"/><g fill="#060809"><g transform="translate(-3 8) scale(.88)">'+pieces+'</g><path transform="translate(88 17) scale(.026)" d="'+StudioWord.alpha[3][1]+'"/></g></g>'
+}
+
+const el=id=>document.getElementById(id)
+const {word,furniture,specials}=StudioWord
+const ranking=[["GIGROC","Gigroc"],["KOD_KOMOD","KOD-KOMOD"],["NUMI_RUMI","NUMI-RUMI"],["LINROC","Linroc"],["BLACKRAFT"],["KUB-343","KUB-343-sign"],["GERAFANERA"],["ARTROC","Artroc"],["POLKI_S-IGOLKI","POLKI-S-IGOLKI"],["RUCHKI_SHTUCHKI","RUCHKI-SHTUCHKI"],["GERASIMOV-STUDIO"],["GERASIMOV"],["GERASIMOV-MEBEL"],["REFIT"],["DEFIT"]]
+const presets={
+ rank:ranking.flat(),
+ rhyme:[...ranking[1],...ranking[8],...ranking[9]],
+ ruchki:ranking[9],nums:['KUB-343','KUB-343-sign'],
+ lin:'Linroc~linroc~linroc-modul~Linroc-fine~LINROC~LINROC-wide'.split('~'),numi:['NUMIRUMI','NUMI_RUMI','NUMI-RUMI']
+}
+const original='GERAFANERA~BLACKRAFT~LINROC~Linroc~GIGROC~Gigroc~ARTROC~Artroc~REFIT~DEFIT~CUBIX~KVIK~KREPKO~NUMIRUMI~GERASIMOV-MEBEL~GERASIMOV-STUDIO'
+function modeOf(hash){
+ const key=hash.replace(/^#/,'')
+ if(!key || key===original || key.startsWith(original.slice(0,original.indexOf('~GERASIMOV-MEBEL'))+'~NUMI_RUMI~NUMI-RUMI~GERASIMOV-MEBEL~GERASIMOV-STUDIO~GERASIMOV~'))return 'rank'
+ return Object.keys(presets).find(k=>k===key||presets[k].join('~')===key)||''
+}
+let mode=modeOf(location.hash)
+function namesFromUrl(fragment){
+ const source=presets[mode]||fragment.replace(/^#/,'').split('~').slice(0,32)
+ const chosen=[]
+ for(const raw of source){
+  if(Object.hasOwn(specials,raw)){chosen.push(specials[raw]);continue}
+  let v=raw.slice(0,32).replace(/-/g,' ').trim()
+  if(/^[a-zA-Z ]+$/.test(v))chosen.push(Array.from(v).every(c=>'LlnirocGgAt'.includes(c))?v:v.toUpperCase())
+ }
+ return chosen.length?chosen:['GERAFANERA']
+}
+const narrow=matchMedia('(max-width: 690px)')
+let panelNodes=[]
 let names=namesFromUrl(location.hash)
 let single=-1,negative=false,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,t=0,prior=performance.now(),parts=[],lastFrame=''
 function sheetMarkup(download=false){
  const list=single===-1?names:[names[single]],fill=negative?'#FFFFFF':'#000000',paper=negative?'#221F20':'#FFFFFF',rule=negative?'#454143':'#E8E9EE'
  const logos=list.map(n=>word(n,fill)),large=list.length===1
- const cols=list.length<=3?1:2
- const cw=64+Math.ceil(.7*Math.max(...logos.map(l=>l.width))),rh=large?174:110
- const W=cw*cols,H=Math.ceil(list.length/cols)*rh
+ const ranked=mode==='rank'&&single===-1
+ const rows=mode==='rhyme'?[[0,1],[2,3],[4,5]]:mode==='ruchki'?[[0,1]]:null
+ const groups=ranked?ranking.map((v,i)=>v.map((_,j)=>ranking.slice(0,i).flat().length+j)):rows
+ const one=narrow.matches&&!download
+ const cols=groups?(one?1:2):((list.length<=3||one)?1:2)
+ const cw=(groups?42:64)+Math.ceil(.7*Math.max(...logos.map(l=>l.width))),rh=large?174:110
+ const pad=ranked?64:0,W=cw*cols+pad,H=(groups&&!one?groups.length:Math.ceil(list.length/cols))*rh
  let grid=''
- for(let i=1;i<H/rh;i++)grid+='<path d="M32 '+i*rh+'h'+(W-64)+'" stroke="'+rule+'"/>'
+ const place=[]
+ function line(y){if(y>0)grid+='<path d="M12 '+y+'h'+(W-24)+'" stroke="'+rule+'"/>'}
+ if(groups){
+   let pos=0
+   groups.forEach((row,r)=>{
+    const y=pos*rh
+    line(y)
+    if(ranked)grid+='<text x="14" y="'+(y+rh/2+8)+'" font-family="Arial,sans-serif" font-size="23" font-weight="600" fill="'+(r<3?(negative?'#B3FF91':'#0000F5'):(negative?'#CCC':'#73757E'))+'">'+String(r+1).padStart(2,'0')+'</text>'
+    row.forEach((i,c)=>place[i]=[pad+(one?0:c*cw),y+(one?c*rh:0)])
+    pos+=one?row.length:1
+   })
+ }else for(let i=1;i<H/rh;i++)line(i*rh)
  logos.forEach((o,i)=>{
- const x=cw*(i%cols),y=rh*Math.floor(i/cols),name=list[i]
+ const [x,y]=place[i]||[cw*(i%cols),rh*Math.floor(i/cols)],name=list[i]
  const hit=download?'':'<rect class="hit" x="1" y="1" width="'+(cw-2)+'" height="'+(rh-2)+'" fill="transparent"/>'
  const click=download?'':' class="brand" role="button" tabindex="0" aria-label="'+(large?'Свернуть ':'Увеличить ')+name+'" data-num="'+i+'"'
- grid+='<g transform="translate('+x+' '+y+')"'+click+'><title>'+name+'</title>'+hit+'<g transform="translate(32 '+((rh-84)/2)+') scale(.7)"><use href="#motion" xlink:href="#motion"/>'+o.mark+'</g></g>'
+ grid+='<g transform="translate('+x+' '+y+')"'+click+'><title>'+name+'</title>'+hit+'<g transform="translate('+(groups?16:32)+' '+((rh-84)/2)+') scale(.7)">'+(name===specials['KUB-343-sign']?sevenSign(download?0:t,download):'<use href="#motion" xlink:href="#motion"/>')+o.mark+'</g></g>'
  })
  const samples=download?Array.from({length:145},(_,i)=>furniture(i/12)):[]
  const shapes=furniture(download?0:t).map((o,j)=>{
@@ -241,13 +359,18 @@ function sheetMarkup(download=false){
 }
 function show(){
  const host=el('sheet')
+ host.classList.toggle('ranking',mode==='rank')
+ el('views').hidden=single>=0
+ document.querySelectorAll('#views a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+mode?'page':'false'))
+ document.querySelector('header span').textContent=mode==='rank'&&single<0?ranking.length+' названий · Весь цикл':'Весь цикл'
  host.innerHTML=sheetMarkup()
  host.classList.toggle('single',single>=0)
  parts=Array.from(host.querySelectorAll('#motion path'))
+ panelNodes=Array.from(host.querySelectorAll('[data-panel]'))
  el('back').hidden=single<0
  el('hint').textContent=single<0?'Нажми на логотип, чтобы увеличить':'Нажми на логотип, чтобы вернуться'
  host.querySelectorAll('g.brand').forEach((g,i)=>{
-   function zoom(){single=single<0?i:-1;show()}
+   function zoom(){if(single<0){previousY=window.scrollY;single=i;show();window.scrollTo(0,0)}else leaveZoom()}
    g.onclick=zoom
    g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom()}}
  })
@@ -256,6 +379,11 @@ function paint(){
  let key=t.toFixed(2)
  if(key===lastFrame)return
  lastFrame=key
+ for(const p of panelNodes){
+  const i=+p.dataset.panel,[,x,y]=slats[i],s=shift7(t,i)
+  const value='translate('+(x*s).toFixed(3)+' '+(y*s).toFixed(3)+')'
+  if(p.getAttribute('transform')!==value)p.setAttribute('transform',value)
+ }
  const paths=furniture(t)
  paths.forEach((shape,i)=>{if(parts[i].getAttribute('d')!==shape.d)parts[i].setAttribute('d',shape.d)})
  el('time').value=Math.round(t*1000)
@@ -268,15 +396,18 @@ el('invert').onclick=e=>{negative=!negative;document.body.classList.toggle('nega
 el('full').hidden=!document.fullscreenEnabled
 el('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{el('full').hidden=true}}
 document.onfullscreenchange=()=>{el('full').textContent=document.fullscreenElement?'Свернуть':'Во весь экран'}
-el('back').onclick=()=>{single=-1;show()}
+let previousY=0
+function leaveZoom(){single=-1;show();window.scrollTo(0,previousY)}
+el('back').onclick=leaveZoom
 el('save').onclick=()=>{
  const blob=new Blob([sheetMarkup(true)],{type:'image/svg+xml;charset=utf-8'})
  const a=document.createElement('a')
  a.href=URL.createObjectURL(blob);a.download=(single<0?'GERA-'+names.length:names[single].replace(' / ','-stack-').replaceAll(' ','-'))+'-Cycle.svg'
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
-window.onhashchange=()=>{names=namesFromUrl(location.hash);single=-1;show()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&single>=0){single=-1;show()}if(e.code==='Space'&&e.target===document.body){e.preventDefault();run(!playing)}})
+window.onhashchange=()=>{mode=modeOf(location.hash);names=namesFromUrl(location.hash);single=-1;show();window.scrollTo(0,0)}
+narrow.addEventListener('change',show)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&single>=0){leaveZoom()}if(e.code==='Space'&&e.target===document.body){e.preventDefault();run(!playing)}})
 function tick(now){if(playing){t=(t+Math.max(0,now-prior)/1000)%12;paint()}prior=now;requestAnimationFrame(tick)}
 show();run(playing);requestAnimationFrame(tick)
 </script>
