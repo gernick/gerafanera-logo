@@ -146,7 +146,7 @@ body.negative:has(#sheet.shelf){--bg:#000;background:#000}
 @media(max-width:690px){#sheet.lettering:not(.single) svg{max-height:none}#oldType,#typeSwitch,#typePair{font-size:13px;padding:7px 9px}}
 @media(max-height:540px){#sheet.lettering:not(.single) svg{max-height:none}}
 
- #cabSpelling{border:1px solid var(--edge);background:var(--bg);color:var(--fg);border-radius:7px;min-height:38px;padding:7px 10px;font:inherit;font-size:.875rem;cursor:pointer}
+ #cabSpelling,#cabCaption,#catLayout{border:1px solid var(--edge);background:var(--bg);color:var(--fg);border-radius:7px;min-height:38px;padding:7px 10px;font:inherit;font-size:.875rem;cursor:pointer}
  #sheet.cabinetGrid:not(.single){flex:0 auto;align-content:start}
  #sheet.cabinetGrid:not(.single) svg{max-height:none}
  :fullscreen #sheet.cabinetGrid:not(.single) svg{max-height:calc(100svh - 220px)}
@@ -160,7 +160,7 @@ body.negative:has(#sheet.shelf){--bg:#000;background:#000}
 </select>
 <a hidden id="codeNav" href="#code">Код и кот</a><a hidden id="avaNav" href="#avatars">Аватарки</a>
 <a id="rankView" hidden href="#nine">9 на листе</a>
-<a hidden id="oldType" href="#lin"></a><select id="cabSpelling" aria-label="Написание Дефитс" hidden><option value="defitts">defitts</option><option value="defits">defits</option></select><button id="typeSwitch" hidden></button><button id="linCase" hidden>Заглавная L</button><button id="typePair" hidden></button>
+<a hidden id="oldType" href="#lin"></a><select hidden id="cabCaption" aria-label="Подпись к названию"><option value="">Исходная подпись</option><option value="hall">+ Прихожие</option><option value="shelves">+ Стеллажи</option></select><select id="cabSpelling" aria-label="Написание Дефитс" hidden><option value="defitts">defitts</option><option value="defits">defits</option></select><button id="typeSwitch" hidden></button><button id="linCase" hidden>Заглавная L</button><button id="typePair" hidden></button>
 <button id="typePrev" hidden aria-label="Предыдущий вариант">←</button><button id="typeNext" hidden aria-label="Следующий вариант">→</button><button id="back" hidden>Весь лист</button>
 <button id="play">Пауза</button><button id="invert" aria-pressed="false">Негатив</button>
 <button id="full">Во весь экран</button><button id="save">Скачать SVG</button>
@@ -444,20 +444,53 @@ const studies=[
 const initials=[
  [598,'M0 61L160 0V848H598V1000H0Z',62],
  [611,'M0 60L127 0V876H611L552 1000H0Z',48],
- [650,'M0 70L144 0V864H650L589 1000H0Z',39],
- [641,'M0 91L156 0V754Q156 854 253 854H641V1000H243Q0 1000 0 760Z',-28],
- [612,'M0 44L87 0V916H612L570 1000H0Z',66],
- [669,'M0 87L189 0V825H669L589 1000H0Z',36]
+]
+// Capital studies 03–06 keep the silhouette and circular counters of 01.
+const capStudies=[null,null,
+ {name:'Фаска',k:.068,parts:[
+  [590,'M0 71L144 0V861H590L522 1000H0Z',46],
+  [144,'M0 394L144 323V1000H0Z',93],
+  [606,'M0 1000V392L141 322V424C193 357 263 317 351 317C507 317 606 427 606 608V1000H461V628C461 521 412 460 316 460C217 460 144 534 144 644V1000Z',96],
+  [383,'M0 1000V673C0 462 153 317 383 317L310 464C214 484 144 569 144 695V1000Z',-53],
+  [696,'M348 318A348 348 0 1 1 348 1014A348 348 0 1 1 348 318ZM348 461A205 205 0 1 0 348 871A205 205 0 1 0 348 461Z',49],
+  [659,'M659 510A348 348 0 1 0 659 822L530 758A204 204 0 1 1 530 574Z',0]
+ ]},
+ {name:'Плотный срез',k:.066,parts:[
+  [577,'M0 68L184 0V828H577V1000H0Z',48],
+  [184,'M0 340L184 272V1000H0Z',68],
+  [660,'M0 1000V338L182 270V364Q253 272 380 272C553 272 660 393 660 573V1000H475V604Q475 449 337 449C246 449 184 517 184 621V1000Z',65],
+  [387,'M0 1000V652Q0 292 387 272V452Q184 468 184 668V1000Z',-15],
+  [744,'M372 270A372 372 0 1 1 372 1014A372 372 0 1 1 372 270ZM372 450A192 192 0 1 0 372 834A192 192 0 1 0 372 450Z',32],
+  [684,'M684 439A372 372 0 1 0 684 845L532 746A191 191 0 1 1 532 538Z',0]
+ ]},
+ {name:'Панорама',k:.066,parts:[
+  [675,'M0 53L143 0V862H675V1000H0Z',71],
+  [143,'M0 421L143 368V1000H0Z',116],
+  [650,'M0 1000V421L143 368V448Q216 362 365 362C545 362 650 465 650 637V1000H507V655C507 551 445 496 334 496C223 496 143 565 143 667V1000Z',111],
+  [383,'M0 1000V720C0 504 141 363 383 363V498C232 498 143 582 143 721V1000Z',-20],
+  [730,'M365 361A365 326 0 1 1 365 1013A365 326 0 1 1 365 361ZM365 495A219 192 0 1 0 365 879A219 192 0 1 0 365 495Z',63],
+  [677,'M677 515C610 410 500 361 365 361C156 361 0 497 0 687S156 1013 365 1013Q576 1013 677 859L549 793Q487 879 365 879C238 879 146 796 146 687S238 495 365 495Q487 495 549 581Z',0]
+ ]},
+ {name:'Двойной срез',k:.068,parts:[
+  [569,'M0 81L160 0V849H569V1000H0Z',63],
+  [160,'M0 331L160 250V400L0 481ZM0 542L160 461V1000H0Z',79],
+  [620,'M0 1000V390L157 310V407C197 349 274 310 353 310C511 310 620 416 620 602V1000H460V620C460 512 408 461 320 461C229 461 160 530 160 638V1000Z',91],
+  [374,'M0 1000V677C0 463 151 310 374 310V469C241 469 160 549 160 686V1000Z',-16],
+  [706,'M353 308A353 353 0 1 1 353 1014A353 353 0 1 1 353 308ZM353 465A196 196 0 1 0 353 857A196 196 0 1 0 353 465Z',41],
+  [639,'M639 454A353 353 0 1 0 639 868L510 776A195 195 0 1 1 510 546Z',0]
+ ]}
 ]
 function studyWord(i,fill,capital=false){
- const {parts:original,k,skew=0}=studies[i]
- const parts=capital?[initials[i],...original.slice(1)]:original
+ const {parts:original,k,skew=0}=capital&&i>=2?capStudies[i]:studies[i]
+ const parts=capital&&i<2?[initials[i],...original.slice(1)]:original
  let x=0,paths=''
  for(const [width,d,gap] of parts){paths+='<path transform="translate('+x+' 0)" d="'+d+'"/>';x+=width+gap}
  const shift=1000*Math.tan(skew*Math.PI/180)
  return {width:151+k*(x+shift),mark:'<g fill="'+fill+'" fill-rule="evenodd" transform="translate(151 '+(60-598*k)+') scale('+k+') translate('+shift+' 0) skewX('+(-skew)+')">'+paths+'</g>'}
 }
 alpha['З']=alpha['3']
+alpha['Ж']=[1450,'M0 0H222L552 416H634V0H816V416H898L1228 0H1450L1058 490L1448 1000H1217L890 582H816V1000H634V582H560L233 1000H2L392 490Z']
+Object.assign(kerning,{'РИ':80,'ИХ':84,'ХО':32,'ОЖ':40,'ЖИ':83,'ИЕ':148,'ТЕ':83,'ЛЛ':68,'ЛА':66,'АЖ':32})
 Object.assign(kerning,{'ШК':129,'КА':45,'АФ':46,'ФЫ':91,'ГА':-44,'АР':85,'РД':17,'ДЕ':94,'ОБ':110,'БН':107,'НЫ':142,'ЫЕ':129,'НА':97,'ЗА':20,'АК':101,'АЗ':65,'ПР':149,'РО':57,'ОИ':119,'ИЗ':98,'ЗВ':102,'ВО':86,'ДС':63,'ТВ':96,'ВА':56,'АХ':40})
 alpha['Ь']=[814,'M0 0H184V359H437C683 359 814 474 814 676S682 1000 437 1000H0ZM184 526V834H421C558 834 627 785 627 677C627 578 554 526 421 526Z']
 Object.assign(kerning,{'НУ':105,'УМ':72,'МИ':151,'ГЕ':141,'ЕР':151,'РА':49,'АС':64,'СИ':104,'ИМ':154,'СТ':47,'УД':-52,'ДИ':78,'ИО':121,'ЕБ':143,'БЕ':105,'ЕЛ':101,'ЛЬ':148})
@@ -552,7 +585,7 @@ function collection(t,choice){
 
 function furniture(t){return collection(((t+10)%12)/12*100,'notch')}
 function icon(t){return '<rect width="120" height="120" fill="'+K+'"/><g transform="translate(60 60) scale(.925)">'+furniture(t).map(o=>'<path d="'+o.d+'" fill="'+o.c+'"/>').join('')+'</g>'}
-return {word,icon,furniture,alpha,specials,studies}
+return {word,icon,furniture,alpha,specials,studies,capStudies}
 })();
 
 
@@ -1361,7 +1394,11 @@ let monoCab=false,oneT=location.hash.startsWith('#wardrobes-defits')
 const cabName=i=>i>=8&&oneT?'defits':cabinetNames[i>>1]
 const cabLabel=i=>'0'+(i%2+1)+' · '+cabName(i)
 const cabinetLabels=()=>Array.from({length:10},(_,i)=>cabLabel(i))
+let cabCaption=''
 function wardrobeHash(i){
+ return cabinetBaseHash(i)+(cabCaption?'-'+cabCaption:'')
+}
+function cabinetBaseHash(i){
  if(i<0)return oneT?'#wardrobes-defits':'#wardrobes'
  const id=i>=8&&oneT?'defits':cabinetIds[i>>1]
  return '#wardrobes-'+(i<2?'':id+'-')+(1+i%2)
@@ -1394,6 +1431,7 @@ function linkedName(ink,blue,short){
 }
 function cabinetArt(i,ink,blue){
  const second=i%2,id=i>>1
+ const third=cabCaption==='hall'?'ПРИХОЖИЕ':cabCaption==='shelves'?'СТЕЛЛАЖИ':''
  const put=(g,x,y,w,h=w*47/(g.width-153))=>'<g transform="translate('+x+' '+y+') scale('+(w/(g.width-153))+' '+(h/47)+') translate(-151 -36.5)">'+g.mark+'</g>'
  const sub=(s,x,y,w,track=50,h)=>put(word(s,ink,track),x,y,w,h)
  const mark=()=>{
@@ -1411,13 +1449,20 @@ function cabinetArt(i,ink,blue){
   const divider=435-left
   return title(37+left,97+(originalH-height)/2,height)
     +'<rect x="'+divider+'" y="91" width="2.3" height="55" fill="'+blue+'"/>'
-    +sub('ШКАФЫ',divider+26,98,204*.512,24,16.4)+sub('ГАРДЕРОБНЫЕ',divider+26,123,204,24,16.4)
+    +(third?sub('ШКАФЫ',divider+26,89,93,24,14.8)+sub('ГАРДЕРОБНЫЕ',divider+26,110,182,24,14.8)+put(word(third,blue,24),divider+26,131,third==='ПРИХОЖИЕ'?135:138,14.8):
+      sub('ШКАФЫ',divider+26,98,204*.512,24,16.4)+sub('ГАРДЕРОБНЫЕ',divider+26,123,204,24,16.4))
  }
  const height=id===0?479/logo.ratio:[0,67,65,67,oneT?87:81][id]
  const width=height*logo.ratio,size=[90,98,97,99,oneT?117:112][id]
  const gap=id===0?22:24,left=(700-size-gap-width)/2
  const gate='<path fill="'+blue+'" transform="translate('+left+' '+(119-size/2)+') scale('+(size/100)+')" d="M0 100V0H100V18H18V100ZM30 100V30H70V47H48V100ZM82 30H100V100H82Z"/>'
  const x=left+size+gap,y=id===0?78:119-(height+12+width/24)/2
+ if(third){
+  const baseline=id===0?144:y+height+12,part=width/28.5
+  const item=(txt,at,w,col)=>put(word(txt,col,48),x+at*part,baseline,w*part,part*1.03)
+  const dot=at=>'<circle cx="'+(x+at*part)+'" cy="'+(baseline+part*.51)+'" r="'+part*.12+'" fill="'+ink+'"/>'
+  return gate+title(x,y,height)+item('ШКАФЫ',0,5.95,ink)+dot(6.72)+item('ГАРДЕРОБНЫЕ',7.5,11.1,ink)+dot(19.39)+item(third,20.16,8.34,blue)
+ }
  return gate+title(x,y,height)+sub('ШКАФЫ И ГАРДЕРОБНЫЕ НА ЗАКАЗ',x,id===0?143:y+height+12,width,id===4?28:id===1?49:69,id===4?15.5:undefined)
 }
 function cabinetSheet(download=false){
@@ -1451,7 +1496,7 @@ function cabinetSheet(download=false){
 const linSet=StudioWord.studies.map(({name},i)=>'linroc №'+String(i+1).padStart(2,'0')+' · '+name)
 const gerLabels=[['ГЕРАСИМОВ','ГЕРАСИМОВ СТУДИО','ГЕРАСИМОВ МЕБЕЛЬ'],['GERASIMOV','GERASIMOV STUDIO','GERASIMOV MEBEL']]
 function typeRoute(hash){
- return hash.match(/^#(wardrobes)(?:-(gerasimov|artroc|gigroc|defitts|defits))?(?:-(10|[1-9]))?$/)||hash.match(/^#(linroc-cap|linroc|numi-ru|gerasimov)(?:-([1-6])(-pair)?)?$/)
+ return hash.match(/^#(wardrobes)(?:-(gerasimov|artroc|gigroc|defitts|defits))?(?:-(10|[1-9]))?(?:-(hall|shelves))?$/)||hash.match(/^#(linroc-cap|linroc|numi-ru|gerasimov)(?:-([1-6])(-pair)?)?$/)
 }
 const typeIndex=hash=>{
  const m=typeRoute(hash)
@@ -1464,7 +1509,7 @@ const typeIndex=hash=>{
 const isStudy=()=>['wardrobes','linroc-cap','linroc','numi-ru','gerasimov'].includes(mode)
 let lettersOnly=false,compareOriginal=location.hash.endsWith('-pair'),gerLatin=false
 const presets={
- wardrobes:cabinetLabels(),'linroc-cap':linSet.map(s=>'L'+s.slice(1)),linroc:linSet,'numi-ru':['NUMI / RUMI','НУМИ / РУМИ'],gerasimov:gerLabels[0],
+ wardrobes:cabinetLabels(),'linroc-cap':linSet.map((s,i)=>'L'+s.slice(1,13)+(StudioWord.capStudies[i]||StudioWord.studies[i]).name),linroc:linSet,'numi-ru':['NUMI / RUMI','НУМИ / РУМИ'],gerasimov:gerLabels[0],
  digits:numberSheet.map(r=>r[0]),dots:dotSheet,
  trio:['linroc','Linroc','gigroc','Gigroc','artroc','Artroc'],
  rank:ranking.flat(),nine:ranking.map(row=>row[0]),
@@ -1487,6 +1532,7 @@ function modeOf(hash){
 let mode=modeOf(location.hash)
 function namesFromUrl(fragment){
  if(mode==='wardrobes'){
+  cabCaption=typeRoute(fragment)?.[4]||''
   oneT=fragment.startsWith('#wardrobes-defits')
   return cabinetLabels()
  }
@@ -1568,7 +1614,7 @@ function displaySheet(download=false){
     const start=large?(cw-(o.width-pad))/2:lin?36:50
     const cy=rh/2+(lin&&!large?11:0)
     if(lin&&!large){
-      const caption=pair&&i===0?'Исходный Linroc':num+'   '+StudioWord.studies[index].name
+      const caption=pair&&i===0?'Исходный Linroc':num+'   '+(mode==='linroc-cap'&&StudioWord.capStudies[index]||StudioWord.studies[index]).name
       body+=type(caption,start,23,13,sub,'font-weight="500"')
     }
     body+='<g transform="translate('+start+' '+cy+') scale('+scale+') translate('+(-pad)+' -60)">'+(textOnly?'':'<use href="#motion" xlink:href="#motion"/>')+o.mark+'</g>'
@@ -1769,6 +1815,8 @@ const host=el('sheet')
  ref.hidden=!go
  if(go){ref.href='#'+go[0];ref.textContent=go[1]}
  el('typePrev').hidden=el('typeNext').hidden=!study||single<0
+ el('cabCaption').hidden=!cab
+ el('cabCaption').value=cabCaption
  el('cabSpelling').hidden=!cab||single>=0&&single<8
  el('cabSpelling').value=oneT?'defits':'defitts'
  el('typeSwitch').hidden=!study
@@ -1833,6 +1881,7 @@ function stepType(delta){
 }
 el('typePrev').onclick=()=>stepType(-1)
 el('typeNext').onclick=()=>stepType(1)
+el('cabCaption').onchange=e=>{cabCaption=e.target.value;typeURL(single);show()}
 el('cabSpelling').onchange=e=>{
  oneT=e.target.value==='defits'
  names=cabinetLabels()
@@ -1863,7 +1912,7 @@ function saveFile(art,name){
 }
 const kkFile=()=>coding?'KOD-KOMOD-'+(ccKeys[single]||'code')+'-'+devScript+'-'+kkPalette: 'KOD-KOMOD-'+(single<0?'all':String(single+1).padStart(2,'0'))+(single===0?'-'+variant:'')+(isContour()?'-'+profile+'-'+tile:'')+(paired?'-pair':['-blue','-night','-lime','-mono'][kkPalette])
 el('save').onclick=()=>{
- if(mode==='wardrobes')return saveFile(sheetMarkup(true),'Wardrobes-'+(single<0?'all-'+cabName(8):cabName(single)+'-0'+(single%2+1))+(monoCab?'-mono':'')+(negative?'-dark':''))
+ if(mode==='wardrobes')return saveFile(sheetMarkup(true),'Wardrobes-'+(single<0?'all-'+cabName(8):cabName(single)+'-0'+(single%2+1))+(cabCaption?'-'+cabCaption:'')+(monoCab?'-mono':'')+(negative?'-dark':''))
  if(isStudy())return saveFile(sheetMarkup(true),mode+(single<0?'-all':'-'+(single+1))+(compareOriginal?'-pair':'')+(gerLatin?'-latin':lettersOnly?'-type':mode==='gerasimov'?'-ru':'-cycle'))
  if(mode==='polkam')return saveFile(shelfSheet(true),'Po-polkam')
  if(mode==='komod')return saveFile(kkSheet(true),kkFile()+'-loop')
